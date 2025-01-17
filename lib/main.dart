@@ -1,15 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:pfc_app/auth/pages/forgot_password_page.dart';
-import 'package:pfc_app/auth/pages/log_in_page.dart';
-import 'package:pfc_app/auth/pages/sign_up_page.dart';
-import 'package:pfc_app/auth/pages/verification_page.dart';
-import 'package:pfc_app/auth/settings/globalTools.dart';
+import 'package:pfc_app/Navigation/app_routes.dart';
+import 'package:pfc_app/Navigation/navigator_service.dart';
+import 'package:pfc_app/features/auth/presentation/views/wrapper.dart';
 
-import 'auth/wrapper.dart';
+import 'di/injector.dart';
 import 'firebase_options.dart';
-import 'home/home_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +16,7 @@ void main() async {
   FirebaseFirestore.instance.settings = const Settings(
     persistenceEnabled: true,
   );
+  setup();
   runApp(const MyApp());
 }
 
@@ -30,13 +28,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      navigatorKey: PopUp.navigatorKey,
+      navigatorKey: NavigatorService.navigatorKey,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
         useMaterial3: true,
       ),
       home: const Wrapper(),
       // home: const HomePage(),
+      routes: AppRoutes.routes,
     );
   }
 }
