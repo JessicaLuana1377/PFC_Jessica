@@ -13,7 +13,10 @@ import '../domain/repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final FirebaseAuth _auth;
+  // final GoogleSignIn _googleSignIn;
+  // final GoogleAuthProvider _googleAuthProvider;
 
+  // AuthRepositoryImpl(this._auth, this._googleSignIn, this._googleAuthProvider) {
   AuthRepositoryImpl(this._auth) {
     _auth.setLanguageCode('pt');
     final user = convertUser(_auth.currentUser);
@@ -56,7 +59,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<void, String>> deleteCurrentUserAccount() async {
     log("deleteCurrentUserAccount()", name: "Repository");
     try {
-      await FirebaseAuth.instance.currentUser!.delete();
+      // await FirebaseAuth.instance.currentUser!.delete();
+      await _auth.currentUser!.delete();
       return VoidSuccess();
     } catch (e) {
       log(e.toString());
@@ -91,9 +95,11 @@ class AuthRepositoryImpl implements AuthRepository {
     log("logInWithGoogle", name: "Repository");
     try {
       final googleUser = await GoogleSignIn().signIn();
+      // final googleUser = await _googleSignIn.signIn();
       final googleAuth = await googleUser?.authentication;
 
       final cred = GoogleAuthProvider.credential(
+        // final cred = _googleAuthProvider.credential(
         idToken: googleAuth?.idToken,
         accessToken: googleAuth?.accessToken,
       );
@@ -144,10 +150,16 @@ class AuthRepositoryImpl implements AuthRepository {
       const Duration(seconds: 5),
       (timer) {
         log("timer", name: "Repository");
-        FirebaseAuth.instance.currentUser?.reload();
-        if (FirebaseAuth.instance.currentUser!.emailVerified == true) {
+        // FirebaseAuth.instance.currentUser?.reload();
+        // if (FirebaseAuth.instance.currentUser!.emailVerified == true) {
+        //   timer.cancel();
+        //   final user = convertUser(FirebaseAuth.instance.currentUser);
+        //   refreshAuthStatus(user);
+        // }
+        _auth.currentUser?.reload();
+        if (_auth.currentUser!.emailVerified == true) {
           timer.cancel();
-          final user = convertUser(FirebaseAuth.instance.currentUser);
+          final user = convertUser(_auth.currentUser);
           refreshAuthStatus(user);
         }
       },

@@ -73,11 +73,15 @@ class AuthViewModel extends ChangeNotifier {
       _passwordController.text,
     );
 
+    _nameController.clear();
+    _emailController.clear();
+    _passwordController.clear();
+
     checkFailure(result);
     if (result is Failure) return;
     sendVerificationEmail();
     _auth.isEmailVerified();
-    navigateWithReplacement(routeLogInPage);
+    navigateWithReplacement(routeWrapper);
   }
 
   void deleteCurrentAccount() async {
@@ -91,6 +95,10 @@ class AuthViewModel extends ChangeNotifier {
     log("logInWithEmailAndPassword", name: "AuthViewModel");
     Result<UserEntity, String> result = await _auth.logInWithEmailAndPassword(
         _emailController.text, _passwordController.text);
+
+    _emailController.clear();
+    _passwordController.clear();
+
     checkFailure(result);
   }
 

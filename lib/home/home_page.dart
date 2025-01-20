@@ -49,7 +49,14 @@ class _HomePageState extends State<HomePage> {
                 viewModel.logOut();
               },
               child: const Text("LogOut"),
-            )
+            ),
+            const SizedBox(height: 1.0),
+            ElevatedButton(
+              onPressed: () {
+                viewModel.deleteCurrentAccount();
+              },
+              child: const Text("Apagar conta"),
+            ),
           ],
         ),
       ),

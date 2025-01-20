@@ -11,8 +11,8 @@ class UserModel extends UserEntity {
 
   factory UserModel.fromFirebase(User user) {
     return UserModel(
-        name: user.displayName,
         uid: user.uid,
+        name: user.displayName,
         email: user.email,
         emailVerified: user.emailVerified,
         photo: user.photoURL);
