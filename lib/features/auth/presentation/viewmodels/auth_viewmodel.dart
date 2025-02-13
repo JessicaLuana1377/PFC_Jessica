@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:pfc_app/Navigation/navigator_service.dart';
+import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/utils/command.dart';
 import 'package:pfc_app/core/utils/result.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
-import 'package:pfc_app/features/auth/tools.dart';
+import 'package:pfc_app/features/auth/domain/auth_status.dart';
 
 class AuthViewModel extends ChangeNotifier {
   final AuthRepositoryImpl _auth;
@@ -80,7 +80,7 @@ class AuthViewModel extends ChangeNotifier {
     checkFailure(result);
     if (result is Failure) return;
     sendVerificationEmail();
-    _auth.isEmailVerified();
+    _auth.isEmailVerified(time: 5);
     navigateWithReplacement(routeWrapper);
   }
 
@@ -89,6 +89,9 @@ class AuthViewModel extends ChangeNotifier {
     Result<void, String> result = await _auth.deleteCurrentUserAccount();
 
     checkFailure(result);
+    if (result is! Failure) {
+      _navigator.navigateToPushReplacementNamed(routeWrapper);
+    }
   }
 
   void logInWithEmailAndPassword() async {
@@ -105,14 +108,23 @@ class AuthViewModel extends ChangeNotifier {
   Future<Result<void, String>> _logInWithGoogle() async {
     log("_logInWithGoogle", name: "AuthViewModel");
     Result<UserEntity, String> result = await _auth.logInWithGoogle();
+    if (result is Failure && result.getFailureOrNull() == "Canceled") {
+      return VoidSuccess();
+    }
     checkFailure(result);
-    return result;
+    if (result is Failure) {
+      return Failure(result.getFailureOrNull()!);
+    }
+    return VoidSuccess();
   }
 
   void logOut() async {
     log("logOut", name: "AuthViewModel");
     Result<void, String> result = await _auth.logOut();
     checkFailure(result);
+    if (!(result is Failure)) {
+      _navigator.navigateToPushReplacementNamed(routeWrapper);
+    }
   }
 
   void sendVerificationEmail() async {

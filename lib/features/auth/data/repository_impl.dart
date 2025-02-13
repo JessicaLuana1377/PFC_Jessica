@@ -6,18 +6,18 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/features/auth/data/user_model.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
-import 'package:pfc_app/features/auth/tools.dart';
+import 'package:pfc_app/features/auth/domain/auth_status.dart';
 
 import '../../../core/utils/result.dart';
 import '../domain/repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final FirebaseAuth _auth;
-  // final GoogleSignIn _googleSignIn;
-  // final GoogleAuthProvider _googleAuthProvider;
+  final GoogleSignIn _googleSignIn;
+  final AuthCredential Function({String? idToken, String? accessToken})
+      _googleAuthProvider;
 
-  // AuthRepositoryImpl(this._auth, this._googleSignIn, this._googleAuthProvider) {
-  AuthRepositoryImpl(this._auth) {
+  AuthRepositoryImpl(this._auth, this._googleSignIn, this._googleAuthProvider) {
     _auth.setLanguageCode('pt');
     final user = convertUser(_auth.currentUser);
     refreshAuthStatus(user);
@@ -59,7 +59,6 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<void, String>> deleteCurrentUserAccount() async {
     log("deleteCurrentUserAccount()", name: "Repository");
     try {
-      // await FirebaseAuth.instance.currentUser!.delete();
       await _auth.currentUser!.delete();
       return VoidSuccess();
     } catch (e) {
@@ -94,14 +93,16 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<UserEntity, String>> logInWithGoogle() async {
     log("logInWithGoogle", name: "Repository");
     try {
-      final googleUser = await GoogleSignIn().signIn();
-      // final googleUser = await _googleSignIn.signIn();
-      final googleAuth = await googleUser?.authentication;
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        return Failure("Canceled");
+      }
 
-      final cred = GoogleAuthProvider.credential(
-        // final cred = _googleAuthProvider.credential(
-        idToken: googleAuth?.idToken,
-        accessToken: googleAuth?.accessToken,
+      final googleAuth = await googleUser.authentication;
+
+      final cred = _googleAuthProvider(
+        idToken: googleAuth.idToken,
+        accessToken: googleAuth.accessToken,
       );
 
       final userCred = await _auth.signInWithCredential(cred);
@@ -144,18 +145,12 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  Future<void> isEmailVerified() async {
+  Future<void> isEmailVerified({required int time}) async {
     log("isEmailVerified()", name: "Repository");
     Timer.periodic(
-      const Duration(seconds: 5),
+      Duration(seconds: time),
       (timer) {
         log("timer", name: "Repository");
-        // FirebaseAuth.instance.currentUser?.reload();
-        // if (FirebaseAuth.instance.currentUser!.emailVerified == true) {
-        //   timer.cancel();
-        //   final user = convertUser(FirebaseAuth.instance.currentUser);
-        //   refreshAuthStatus(user);
-        // }
         _auth.currentUser?.reload();
         if (_auth.currentUser!.emailVerified == true) {
           timer.cancel();

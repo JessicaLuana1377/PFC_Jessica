@@ -4,6 +4,8 @@ import 'package:pfc_app/features/auth/presentation/views/log_in_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/sign_up_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/verification_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/wrapper.dart';
+import 'package:pfc_app/temporario/calibration_page.dart';
+import 'package:pfc_app/temporario/home_page.dart';
 
 import '../core/settings/constants.dart';
 
@@ -15,5 +17,7 @@ class AppRoutes {
     routeForgotPasswordPage: (context) => ForgotPasswordPage(),
     routeVerificationPage: (context) => VerificationPage(),
     routeWrapper: (context) => const Wrapper(),
+    routeHomePage: (context) => const HomePage(),
+    routeCalibration: (context) => const CalibrationPage(),
   };
 }

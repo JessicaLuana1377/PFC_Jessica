@@ -1,5 +1,5 @@
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
-import 'package:pfc_app/features/auth/tools.dart';
+import 'package:pfc_app/features/auth/domain/auth_status.dart';
 
 import '../../../core/utils/result.dart';
 

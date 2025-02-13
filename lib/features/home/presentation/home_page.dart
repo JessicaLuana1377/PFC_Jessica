@@ -1,7 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
+import 'package:pfc_app/core/utils/build_image.dart';
+import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
 class HomePage extends StatefulWidget {
@@ -12,13 +13,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final FirebaseAuth auth = GetIt.I<FirebaseAuth>();
-  late String currentUser;
-  final viewModel = GetIt.I<AuthViewModel>();
+  late UserEntity currentUser;
+  final viewModel = GetIt.I<HomePageViewModel>();
 
   @override
   void initState() {
-    currentUser = auth.currentUser!.displayName!;
+    currentUser = viewModel.user!;
     super.initState();
   }
 
@@ -38,48 +38,28 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            buildImage(auth.currentUser!.photoURL),
+            buildImage(imageUrl: currentUser.photo),
             const SizedBox(height: 50.0),
             const Text("HomePage"),
             const SizedBox(height: 50.0),
-            Text(currentUser, style: textStyleTitle),
+            Text(currentUser.name ?? "Unknown", style: textStyleTitle),
             const SizedBox(height: 50.0),
             ElevatedButton(
               onPressed: () {
-                viewModel.logOut();
+                authViewModel.logOut();
               },
               child: const Text("LogOut"),
             ),
             const SizedBox(height: 1.0),
             ElevatedButton(
               onPressed: () {
-                viewModel.deleteCurrentAccount();
+                authViewModel.deleteCurrentAccount();
               },
               child: const Text("Apagar conta"),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget buildImage(String? imageUrl) {
-    if (imageUrl == null || imageUrl.isEmpty) {
-      // Retorna um widget substituto caso a URL seja nula ou vazia
-      return const Placeholder(
-        fallbackHeight: 100,
-        fallbackWidth: 100,
-      );
-    }
-
-    // Retorna a imagem a partir da URL
-    return Image.network(
-      imageUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return const Icon(
-            Icons.error); // Mostra um ícone de erro caso a imagem falhe
-      },
     );
   }
 }
