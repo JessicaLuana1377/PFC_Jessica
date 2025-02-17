@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:pfc_app/features/auth/presentation/views/wrapper.dart';
 import 'package:pfc_app/navigation/app_routes.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 
 import 'di/injector.dart';
-import 'features/home/presentation/home_page.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -33,8 +33,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
         useMaterial3: true,
       ),
-      // home: const Wrapper(),
-      home: const HomePage(),
+      home: const Wrapper(),
+      // home: const HomePage(),
+      debugShowCheckedModeBanner: false,
       routes: AppRoutes.routes,
     );
   }

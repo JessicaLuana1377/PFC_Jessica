@@ -4,8 +4,7 @@ import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dar
 import 'package:pfc_app/features/auth/presentation/views/log_in_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/verification_page.dart';
 import 'package:pfc_app/features/auth/domain/auth_status.dart';
-// import 'package:pfc_app/home/home_page.dart';
-import 'package:pfc_app/temporario/home_page.dart';
+import 'package:pfc_app/features/home/presentation/home_page.dart';
 
 class Wrapper extends StatefulWidget {
   const Wrapper({super.key});

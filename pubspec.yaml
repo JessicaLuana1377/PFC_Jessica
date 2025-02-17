@@ -16,6 +16,7 @@ dependencies:
   cloud_firestore: ^5.6.1
   intl: ^0.18.1
   get_it: ^8.0.3
+  uuid: ^4.5.1
 
   syncfusion_flutter_charts: ^22.1.41
   scidart: ^0.0.1
@@ -36,3 +37,7 @@ flutter:
 
   assets:
     - assets/images/kitty.png
+    - assets/images/google.png
+    - assets/images/noImage.png
+    - assets/images/noImageNoBack.png
+    - assets/images/googleMenor.png

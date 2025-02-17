@@ -16,8 +16,8 @@ void main() {
           builder: (context) => Center(
             child: ElevatedButton(
                 onPressed: () {
-                  _popUp.showPopup(context, "teste da função showPopUp",
-                      "Teste", popUpOkButtonAction);
+                  _popUp.error(context, "teste da função showPopUp", "Teste",
+                      popUpOkButtonAction);
                 },
                 child: const Text("Show Pop Up")),
           ),

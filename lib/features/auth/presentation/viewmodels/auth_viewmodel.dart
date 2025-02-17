@@ -15,7 +15,7 @@ class AuthViewModel extends ChangeNotifier {
   final NavigatorService _navigator;
 
   late AuthStatus status;
-  bool showPopUp = false;
+  bool showErrorPopUp = false;
   String msg = "";
   String title = "Erro";
   late final Command0<void, String> logInWithGoogleCommand;
@@ -42,9 +42,10 @@ class AuthViewModel extends ChangeNotifier {
   TextEditingController get password => _passwordController;
 
   void popUpOkAction() {
+    // TODO: arrumar um jeito de tirar, pelo menos, o showpopup
     log("popUpOkAction", name: "AuthViewModel");
     _navigator.goBack();
-    showPopUp = false;
+    showErrorPopUp = false;
     msg = "";
     title = "Erro";
   }
@@ -122,7 +123,7 @@ class AuthViewModel extends ChangeNotifier {
     log("logOut", name: "AuthViewModel");
     Result<void, String> result = await _auth.logOut();
     checkFailure(result);
-    if (!(result is Failure)) {
+    if (result is! Failure) {
       _navigator.navigateToPushReplacementNamed(routeWrapper);
     }
   }
@@ -152,18 +153,19 @@ class AuthViewModel extends ChangeNotifier {
 
   void checkFailure(Result result) {
     log("checkFailure", name: "AuthViewModel");
-    if (showPopUp == true) {
+    if (showErrorPopUp == true) {
       return;
     }
     if (result is Failure) {
       msg = result.getFailureOrNull()!;
       title = "Erro";
-      showPopUp = true;
-      _navigator.showPopUp(msg, title, popUpOkAction);
+      showErrorPopUp = true;
+      _navigator.showErrorPopUp(msg, title, popUpOkAction);
     }
   }
 
   void showSnackMessage(BuildContext context, String msg) {
+    // TODO: adicionar isso na parte de enviar email para restaurar senha
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),

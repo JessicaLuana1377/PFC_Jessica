@@ -7,6 +7,7 @@ import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/features/auth/data/user_model.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/domain/auth_status.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/utils/result.dart';
 import '../domain/repository.dart';
@@ -14,10 +15,12 @@ import '../domain/repository.dart';
 class AuthRepositoryImpl implements AuthRepository {
   final FirebaseAuth _auth;
   final GoogleSignIn _googleSignIn;
+  final Uuid _uuid;
   final AuthCredential Function({String? idToken, String? accessToken})
       _googleAuthProvider;
 
-  AuthRepositoryImpl(this._auth, this._googleSignIn, this._googleAuthProvider) {
+  AuthRepositoryImpl(
+      this._auth, this._googleSignIn, this._googleAuthProvider, this._uuid) {
     _auth.setLanguageCode('pt');
     final user = convertUser(_auth.currentUser);
     refreshAuthStatus(user);
@@ -180,6 +183,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   UserEntity? get user => UserModel.fromFirebase(_auth.currentUser!);
+
+  String generateUUID() {
+    return _uuid.v1();
+  }
 
   String _getErrorMessage(String message) {
     switch (message) {

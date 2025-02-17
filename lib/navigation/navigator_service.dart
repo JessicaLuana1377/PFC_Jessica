@@ -1,6 +1,7 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/utils/show_pop_up.dart';
+import 'package:pfc_app/features/home/domain/classes_entity.dart';
 
 class NavigatorService {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -21,8 +22,34 @@ class NavigatorService {
     navigatorKey.currentState?.pop();
   }
 
-  void showPopUp(String msg, String title, Function() action) {
-    popUp.showPopup(
-        navigatorKey.currentState!.overlay!.context, msg, title, action);
+  void showErrorPopUp(String msg, String title, Function() action) {
+    popUp.error(
+      navigatorKey.currentState!.overlay!.context,
+      msg,
+      title,
+      action,
+    );
+  }
+
+  void showWarningPopUp<T>(String msg, Function(T param) action, T param) {
+    popUp.warning<T>(
+        navigatorKey.currentState!.overlay!.context, msg, action, param);
+  }
+
+  void showAddProjectPopUp(TextEditingController controller, String id,
+      Function(ClassesEntity) action) {
+    popUp.addProject(
+      context: navigatorKey.currentState!.overlay!.context,
+      controller: controller,
+      action: action,
+      id: id,
+    );
+  }
+
+  void snackMessage(String msg) {
+    ScaffoldMessenger.of(navigatorKey.currentState!.overlay!.context)
+        .showSnackBar(
+      SnackBar(content: Text(msg)),
+    );
   }
 }

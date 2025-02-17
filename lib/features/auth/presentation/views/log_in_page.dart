@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pfc_app/core/utils/build_image.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
 import '../../../../core/settings/constants.dart';
@@ -61,11 +62,28 @@ class _LogInPageState extends State<LogInPage> {
                     builder: (constext, child) {
                       return viewModel.logInWithGoogleCommand.isRunning
                           ? const CircularProgressIndicator()
-                          : ElevatedButton(
-                              onPressed: () {
-                                viewModel.logInWithGoogleCommand.execute();
-                              },
-                              child: const Text("Entrar com o Google"),
+                          : SizedBox(
+                              width: 240,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  viewModel.logInWithGoogleCommand.execute();
+                                },
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      height: 30,
+                                      width: 30,
+                                      child: buildImage(
+                                          imageAsset:
+                                              "assets/images/googleMenor.png"),
+                                    ),
+                                    const Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: Text("Entrar com o Google"),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             );
                     },
                   ),
