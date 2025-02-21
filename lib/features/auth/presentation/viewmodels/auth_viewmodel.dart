@@ -15,9 +15,6 @@ class AuthViewModel extends ChangeNotifier {
   final NavigatorService _navigator;
 
   late AuthStatus status;
-  bool showErrorPopUp = false;
-  String msg = "";
-  String title = "Erro";
   late final Command0<void, String> logInWithGoogleCommand;
 
   final TextEditingController _nameController = TextEditingController();
@@ -40,15 +37,6 @@ class AuthViewModel extends ChangeNotifier {
   TextEditingController get name => _nameController;
   TextEditingController get email => _emailController;
   TextEditingController get password => _passwordController;
-
-  void popUpOkAction() {
-    // TODO: arrumar um jeito de tirar, pelo menos, o showpopup
-    log("popUpOkAction", name: "AuthViewModel");
-    _navigator.goBack();
-    showErrorPopUp = false;
-    msg = "";
-    title = "Erro";
-  }
 
   void navigateWithReplacement(String routeName) {
     log("navigateWithReplacement", name: "AuthViewModel");
@@ -87,10 +75,16 @@ class AuthViewModel extends ChangeNotifier {
 
   void deleteCurrentAccount() async {
     log("deleteCurrentAccount", name: "AuthViewModel");
+
     Result<void, String> result = await _auth.deleteCurrentUserAccount();
 
-    checkFailure(result);
-    if (result is! Failure) {
+    if (result is Failure) {
+      if (result.getFailureOrNull() == msgError) {
+        _navigator.showErrorPopUp(msgReAutentication, msgWarning);
+      } else {
+        checkFailure(result);
+      }
+    } else {
       _navigator.navigateToPushReplacementNamed(routeWrapper);
     }
   }
@@ -153,14 +147,8 @@ class AuthViewModel extends ChangeNotifier {
 
   void checkFailure(Result result) {
     log("checkFailure", name: "AuthViewModel");
-    if (showErrorPopUp == true) {
-      return;
-    }
     if (result is Failure) {
-      msg = result.getFailureOrNull()!;
-      title = "Erro";
-      showErrorPopUp = true;
-      _navigator.showErrorPopUp(msg, title, popUpOkAction);
+      _navigator.showErrorPopUp(result.getFailureOrNull(), "Erro");
     }
   }
 

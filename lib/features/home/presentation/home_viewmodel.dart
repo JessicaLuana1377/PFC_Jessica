@@ -1,121 +1,176 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/utils/build_image.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
-import 'package:pfc_app/features/home/data/reader_class.dart';
-import 'package:pfc_app/features/home/domain/classes_entity.dart';
+import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:pfc_app/features/database/db_manipulator.dart';
+import 'package:pfc_app/features/home/domain/projects_entity.dart';
+import 'package:pfc_app/features/reader/presentation/view/reader_project_home_page.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
+import 'package:pfc_app/temporario.dart';
 
 class HomePageViewModel extends ChangeNotifier {
   final AuthRepositoryImpl _auth;
   final NavigatorService navigator;
+  final AuthViewModel _authViewModel;
+  final DBManipulator _db;
 
   late final TextEditingController controller;
 
-  HomePageViewModel(this._auth, this.navigator) {
+  HomePageViewModel(this._auth, this.navigator, this._authViewModel, this._db) {
     controller = TextEditingController();
 
-    localClassList.add(test);
+    _db.addListener(onDbNotifier);
   }
 
-  ///////////////////////////////////////////////////// TODO: apagar isso ai
-  ReaderClass test = ReaderClass(
-    id: "id",
-    name: "name",
-    type: "type",
-    inCloud: false,
-    haveClockSync: false,
-    haveCalibration: false,
-    haveBufferRead: false,
-  );
-
-  final List<ClassesEntity> localClassList = [];
-  final List<ClassesEntity> remoteClassList = [];
+  final List<ProjectsEntity> localProjectList = [];
+  final List<ProjectsEntity> remoteProjectList = [];
 
   UserEntity? get currentUser => _auth.user;
 
-  void remoteAdd(ClassesEntity item) {
-    remoteClassList.add(item);
+  @override
+  void dispose() {
+    log("Destrutor HomePageViewModel");
+    _db.removeListener(onDbNotifier);
+    super.dispose();
+  }
+
+  void onDbNotifier() {
+    log("onDbNotifier");
+    localProjectList.clear();
+    fetchDataFromDatabase();
+  }
+
+  void addToCloud() {
+    //TODO: fazer a função que coloca na nuvem
+  }
+
+  void remoteAdd(ProjectsEntity item) {
+    remoteProjectList.add(item);
     notifyListeners();
   }
 
-  void localAdd(ClassesEntity item) {
+  void localAdd(ProjectsEntity item) {
     log("localAdd", name: "HomeViewModel");
-    localClassList.add(item);
+    localProjectList.add(item);
     notifyListeners();
   }
 
-  void remove(ClassesEntity item) {
-    if (remoteClassList.any((test) => test == item)) {
+  Future<void> remove(ProjectsEntity item) async {
+    bool result = await navigator.showWarningPopUp(
+      msgSureDelete,
+      msgConfirmation,
+      firstButton: yesButton,
+    );
+
+    log(result.toString());
+    if (result == false) return;
+
+    if (remoteProjectList.any((test) => test == item)) {
       remoteRemove(item);
     }
-    if (localClassList.any((test) => test == item)) {
+    if (localProjectList.any((test) => test == item)) {
       localRemove(item);
     }
   }
 
-  void remoteRemove(ClassesEntity item) {
-    remoteClassList.remove(item);
+  void remoteRemove(ProjectsEntity item) {
+    remoteProjectList.remove(item);
     notifyListeners();
     // TODO: adicionar caso que nenhum exista
   }
 
-  void localRemove(ClassesEntity item) {
-    localClassList.remove(item);
+  void localRemove(ProjectsEntity item) {
+    localProjectList.remove(item);
     notifyListeners();
     // TODO: adicionar caso nenhum exista
   }
 
   void addNewProject() {
-    late ClassesEntity data = ReaderClass(
-      id: "",
-      name: "",
-      type: "",
-      inCloud: false,
-      haveClockSync: false,
-      haveCalibration: false,
-      haveBufferRead: false,
-    );
-
     navigator.showAddProjectPopUp(controller, _auth.generateUUID(), localAdd);
   }
 
-  Widget styledDrawer(Function() logOut, Function() deleteAccount,
-      String? imageURL, String? name) {
+  Future<void> deleteAccount() async {
+    bool result = await navigator.showWarningPopUp(
+      msgSureDeleteAccount,
+      msgConfirmation,
+      firstButton: yesButton,
+    );
+    if (result == true) {
+      _authViewModel.deleteCurrentAccount();
+    }
+  }
+
+  void goTo(BuildContext context, ProjectsEntity selectedProject) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReaderProjectHomePage(me: selectedProject),
+      ),
+    );
+  }
+
+  Future<void> fetchDataFromDatabase() async {
+    final List<Map<String, dynamic>> maps = await _db.getProjects();
+
+    localProjectList.addAll(
+      maps.map((map) => ProjectsEntity.fromMap(map)).toList(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> addAll() async {
+    // TODO: remover esta função
+    for (int i = 0; i < projetos.length; i++) {
+      await _db.insertData(projectsTable, projetos[i].toMap());
+    }
+    for (int i = 0; i < exps.length; i++) {
+      await _db.insertData(expTable, exps[i].toMap());
+    }
+    log("addAll");
+    for (int i = 0; i < singleValuesTeste.length; i++) {
+      await _db.insertData(singleDataTable, singleValuesTeste[i].toMap());
+    }
+    for (int i = 0; i < dualValuesTeste.length; i++) {
+      await _db.insertData(dualDataTable, dualValuesTeste[i].toMap());
+    }
+  }
+
+  Widget styledDrawer(String? imageURL, String? name) {
     return Drawer(
       child: Padding(
         padding: const EdgeInsets.all(30.0),
-        child: Column(children: [
-          const Text(
-            "Menu",
-            style: TextStyle(
-              fontSize: 30.0,
-              fontWeight: FontWeight.bold,
+        child: Column(
+          children: [
+            const Text(
+              "Menu",
+              style: TextStyle(fontSize: 30.0, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 10.0),
-          buildImage(imageURL: _auth.user!.photo),
-          const SizedBox(height: 20.0),
-          Text(
-            name ?? "Sem nome",
-            style: const TextStyle(
-              fontSize: 20.0,
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: 10.0),
+            buildImage(imageURL: _auth.user!.photo),
+            const SizedBox(height: 20.0),
+            Text(
+              name ?? "Sem nome",
+              style: const TextStyle(
+                fontSize: 20.0,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          const SizedBox(height: 50.0),
-          ElevatedButton(
-            onPressed: logOut,
-            child: const Text("LogOut"),
-          ),
-          const SizedBox(height: 1.0),
-          ElevatedButton(
-            onPressed: deleteAccount,
-            child: const Text("Apagar conta"),
-          ),
-        ]),
+            const SizedBox(height: 50.0),
+            ElevatedButton(
+              onPressed: _authViewModel.logOut,
+              child: const Text("LogOut"),
+            ),
+            const SizedBox(height: 1.0),
+            ElevatedButton(
+              onPressed: deleteAccount,
+              child: const Text("Apagar conta"),
+            ),
+          ],
+        ),
       ),
     );
   }

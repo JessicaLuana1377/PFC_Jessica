@@ -8,7 +8,7 @@
 // import 'package:mockito/mockito.dart';
 // import 'package:pfc_app/core/settings/constants.dart';
 // import 'package:pfc_app/core/utils/result.dart';
-// import 'package:pfc_app/features/auth/data/repository_impl.dart';
+// import 'package:pfc_app/features/auth/dede/repository_impl.dart';
 //
 // import '../../../di/injector_test.dart';
 // import '../../../di/injector_test.mocks.dart';

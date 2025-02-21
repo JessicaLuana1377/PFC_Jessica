@@ -8,6 +8,10 @@ const Color linkColor = Colors.blue;
 const msgError = "Something went wrong";
 const msgErrorEmptyFields = "empty-field";
 const msgSureDelete = "Tem certeza que deseja excluir?";
+const msgSureDeleteAccount = "Tem certeza que deseja excluir a conta?";
+const msgReAutentication = "Para apagar a conta é necessário refazer o login.";
+const msgWarning = "Aviso";
+const msgConfirmation = "Confirmação";
 
 // Wrapper
 const String routeWrapper = "/wrapper";
@@ -17,25 +21,38 @@ const String routeSignUpPage = "/signup";
 const String routeForgotPasswordPage = "/forgotpassword";
 const String routeVerificationPage = "/verificationpage";
 const String routeHomePage = "/homepage";
-const String routeCalibration = "/calibrationpage";
+const String routeExpHomePage = "/experimenthomepage";
+const String routeReaderHomePage = "/readerhomepage";
+const String routeReaderChartPage = "/readerchartpage";
+const String routeReaderTablePage = "/readertablepage";
+const String routeCalHomePage = "/calhomepage";
+const String routeCalChartPage = "/calchartpage";
+const String routeCalTablePage = "/caltablepage";
 
 // Buttons
-const String ok = "Ok";
-const String cancel = "Cancelar";
+const String okButton = "Ok";
+const String cancelButton = "Cancelar";
+const String yesButton = "Sim";
 
 // Project types
 /* TODO: trocar isso para uma forma mais segura,
     talvez, fazer tudo isso como constante no arquivo de constantes */
 const List<String> types = ["Leitura"];
 
-const List<String> readFuncionalities = [
-  "Sincronização de clock",
-  "Calibração",
-  "Leitura de Buffer"
-];
-
-const List<List<String>> allFuncionalities = [readFuncionalities];
-// const List<List<String>> allFuncionalities = [
-//   ["Sincronização de clock", "Calibração", "Leitura de Buffer"],
-//   ["Um", "Dois", "Tres", "Quatro"]
-// ];
+// strings das tabelas SQL
+const String projectsTable = "projects";
+const String expTable = "experiments";
+const String singleDataTable = "singleData";
+const String dualDataTable = "dualData";
+const String idCol = "id";
+const String nameCol = "name";
+const String typeCol = "type";
+const String inCLoudCol = "inCLoud";
+const String createdOnCol = "createdOn";
+const String projectIdCol = "projectId";
+const String expIdCol = "expId";
+const String timeCol = "time";
+const String xValueCol = "xValue";
+const String yValueCol = "yValue";
+const String xUnitCol = "xUnit";
+const String yUnitCol = "yUnit";

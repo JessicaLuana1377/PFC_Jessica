@@ -1,7 +1,10 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/utils/show_pop_up.dart';
-import 'package:pfc_app/features/home/domain/classes_entity.dart';
+import 'package:pfc_app/features/home/domain/projects_entity.dart';
 
 class NavigatorService {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -22,22 +25,25 @@ class NavigatorService {
     navigatorKey.currentState?.pop();
   }
 
-  void showErrorPopUp(String msg, String title, Function() action) {
+  void showErrorPopUp(String msg, String title) {
     popUp.error(
       navigatorKey.currentState!.overlay!.context,
       msg,
       title,
-      action,
     );
   }
 
-  void showWarningPopUp<T>(String msg, Function(T param) action, T param) {
-    popUp.warning<T>(
-        navigatorKey.currentState!.overlay!.context, msg, action, param);
+  Future<bool> showWarningPopUp(String msg, String title,
+      {String firstButton = okButton}) async {
+    bool? result = await popUp.warning(
+        navigatorKey.currentState!.overlay!.context, msg, title,
+        firstButton: firstButton);
+    log(result.toString(), name: "Navigator");
+    return result;
   }
 
   void showAddProjectPopUp(TextEditingController controller, String id,
-      Function(ClassesEntity) action) {
+      Function(ProjectsEntity) action) {
     popUp.addProject(
       context: navigatorKey.currentState!.overlay!.context,
       controller: controller,

@@ -1,0 +1,71 @@
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+
+class DB {
+  DB._();
+
+  static final DB instance = DB._();
+
+  static Database? _database;
+
+  get database async {
+    if (_database != null) return _database;
+
+    return await _initDatabase();
+  }
+
+  _initDatabase() async {
+    return await openDatabase(
+      join(await getDatabasesPath(), 'appData'),
+      version: 1,
+      onCreate: _onCreate,
+    );
+  }
+
+  _onCreate(db, version) async {
+    await db.execute(_projects);
+    await db.execute(_experiments);
+    await db.execute(_singleData);
+    await db.execute(_dualData);
+  }
+
+  String get _projects => '''
+  CREATE TABLE projects (
+    id TEXT PRIMARY KEY,
+    name TEXT,
+    type TEXT,
+    inCLoud INTEGER,
+    createdOn TEXT
+    );
+  ''';
+
+  String get _experiments => '''
+  CREATE TABLE experiments (
+    id TEXT PRIMARY KEY,
+    name TEXT,
+    projectId TEXT,
+    type TEXT,
+    createdOn TEXT
+    );
+  ''';
+
+  String get _singleData => '''
+  CREATE TABLE singleData (
+    expId TEXT,
+    time TEXT,
+    yValue TEXT,
+    yUnit TEXT
+    );
+  ''';
+
+  String get _dualData => '''
+  CREATE TABLE dualData (
+    expId TEXT,
+    time TEXT,
+    xValue TEXT,
+    yValue TEXT,
+    xUnit TEXT,
+    yUnit TEXT
+    );
+  ''';
+}
