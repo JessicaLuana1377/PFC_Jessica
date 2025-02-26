@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
 import 'package:pfc_app/features/charts/custom_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
@@ -17,9 +18,10 @@ import 'package:uuid/uuid.dart';
 final getIt = GetIt.instance;
 
 void setup() {
+  getIt.registerFactory<Calibration>(() => Calibration());
   getIt.registerFactory<CustomCartesianChart>(() => CustomCartesianChart());
   getIt.registerFactory<CalibrationCartesianChart>(
-    () => CalibrationCartesianChart(),
+    () => CalibrationCartesianChart(getIt()),
   );
 
   getIt.registerFactory<CalibrationViewModel>(

@@ -7,10 +7,12 @@ import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
+import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
 import 'package:pfc_app/features/reader/presentation/view/reader_project_home_page.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:pfc_app/temporario.dart';
+import 'package:uuid/uuid.dart';
 
 class HomePageViewModel extends ChangeNotifier {
   final AuthRepositoryImpl _auth;
@@ -86,11 +88,31 @@ class HomePageViewModel extends ChangeNotifier {
   void localRemove(ProjectsEntity item) {
     localProjectList.remove(item);
     notifyListeners();
+    _db.removeData(projectsTable, item.id, item.createdOn.toString());
     // TODO: adicionar caso nenhum exista
   }
 
-  void addNewProject() {
-    navigator.showAddProjectPopUp(controller, _auth.generateUUID(), localAdd);
+  Future<void> addNewProject() async {
+    String? type = await navigator.showAddProjectPopUp(
+      controller,
+      projectTypes,
+    );
+    if (type == null) return;
+    String id = const Uuid().v1();
+
+    ReaderModel temp = ReaderModel(
+      id: id,
+      name: controller.text,
+      type: type,
+      inCloud: false,
+      createdOn: DateTime.now(),
+    );
+
+    controller.clear();
+
+    localAdd(temp);
+
+    await _db.insertData(projectsTable, temp.toMap());
   }
 
   Future<void> deleteAccount() async {
@@ -104,17 +126,15 @@ class HomePageViewModel extends ChangeNotifier {
     }
   }
 
-  void goTo(BuildContext context, ProjectsEntity selectedProject) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ReaderProjectHomePage(me: selectedProject),
-      ),
-    );
+  void goTo(ProjectsEntity selectedProject) {
+    navigator.navigateToPushNamedWithArgs(routeExpHomePage, selectedProject);
   }
 
   Future<void> fetchDataFromDatabase() async {
-    final List<Map<String, dynamic>> maps = await _db.getProjects();
+    final List<Map<String, dynamic>>? maps = await _db.getProjects();
+    if (maps == null) {
+      return;
+    }
 
     localProjectList.addAll(
       maps.map((map) => ProjectsEntity.fromMap(map)).toList(),

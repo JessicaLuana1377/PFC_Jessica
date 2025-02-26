@@ -8,8 +8,6 @@ import 'db.dart';
 
 class DBManipulator extends ChangeNotifier {
   late Database db;
-  final List<Map<String, dynamic>> projects = [];
-  final List<Map<String, dynamic>> exp = [];
 
   DBManipulator() {
     _initClass();
@@ -20,58 +18,118 @@ class DBManipulator extends ChangeNotifier {
     db = await DB.instance.database;
   }
 
-  Future<List<Map<String, dynamic>>> getProjects() async {
+  Future<List<Map<String, dynamic>>?> getProjects() async {
     log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'
-    List<Map<String, dynamic>> result = await db.query('projects');
-    projects.clear();
-    projects.addAll(result);
+    List<Map<String, dynamic>> result = await db.query(projectsTable);
 
-    return projects;
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
   }
 
-  Future<List<Map<String, dynamic>>> getExperiments(String projectId) async {
+  Future<List<Map<String, dynamic>>?> getExperimentOfProject(
+    String projectId,
+  ) async {
     log("getExperiments", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os experimentos onde o projectId corresponde ao valor passado
     List<Map<String, dynamic>> result = await db.query(
-      'experiments',
+      expTable,
       where: 'projectId = ?', // Condição para filtrar pelo projectId
       whereArgs: [projectId], // Passa o valor do projectId como argumento
     );
-    exp.clear();
-    exp.addAll(result);
 
-    return exp;
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
   }
 
-  Future<List<Map<String, dynamic>>> getSingleData(String expId) async {
+  Future<List<Map<String, dynamic>>?> getExperimentsOfType(
+    String projectId,
+    String type,
+  ) async {
+    db = await DB.instance.database;
+
+    List<Map<String, dynamic>> result = await db.query(
+      expTable,
+      where: '$projectIdCol = ? AND $typeCol = ?',
+      whereArgs: [projectId, type],
+    );
+
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> getSingleData(String expId) async {
     log("getSingleData expId = $expId", name: "db_manipulator");
     db = await DB.instance.database;
 
-    List<Map<String, dynamic>> singleData = await db.query(
-      'singleData',
+    List<Map<String, dynamic>> result = await db.query(
+      singleDataTable,
       where: '$expIdCol = ?',
       whereArgs: [expId],
     );
 
-    return singleData;
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
   }
 
-  Future<List<Map<String, dynamic>>> getDualData(String expId) async {
+  Future<List<Map<String, dynamic>>?> getDualData(String expId) async {
     log("getDualData", name: "db_manipulator");
     db = await DB.instance.database;
 
-    List<Map<String, dynamic>> dualData = await db.query(
-      'dualData',
+    List<Map<String, dynamic>> result = await db.query(
+      dualDataTable,
       where: '$expIdCol = ?',
       whereArgs: [expId],
     );
 
-    return dualData;
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> getStringData(String expId) async {
+    log("getStringData", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    List<Map<String, dynamic>> result = await db.query(
+      stringDataTable,
+      where: '$expIdCol = ?',
+      whereArgs: [expId],
+    );
+
+    if (result.isNotEmpty) {
+      return result[0];
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> getCalibrationData(String expId) async {
+    log("getCalibrationData", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    List<Map<String, dynamic>> result = await db.query(
+      calibrationDalaTable,
+      where: '$expIdCol = ?',
+      whereArgs: [expId],
+    );
+
+    if (result.isNotEmpty) {
+      return result[0];
+    }
+    return null;
   }
 
   Future<void> insertData(String table, Map<String, dynamic> map) async {
@@ -83,13 +141,13 @@ class DBManipulator extends ChangeNotifier {
     if (table == projectsTable) {
       getProjects();
     } else if (table == expTable) {
-      getExperiments(map[projectIdCol]);
+      getExperimentOfProject(map[projectIdCol]);
     }
     notifyListeners();
   }
 
   Future<void> removeData(String table, String id, String time) async {
-    log("insertData", name: "db_manipulator");
+    log("removeData", name: "db_manipulator");
     db = await DB.instance.database;
 
     String idColumn = idCol;

@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
-import 'package:pfc_app/features/home/data/reader_model.dart';
-import 'package:pfc_app/features/home/domain/projects_entity.dart';
 
 class PopUp {
-  int? _selectedType;
-
   void error(BuildContext context, String message, String title) async {
     showDialog(
       context: context,
@@ -60,15 +56,15 @@ class PopUp {
     return result;
   }
 
-  void addProject({
+  Future<String?> addProject({
     required BuildContext context,
     required TextEditingController controller,
-    required Function(ProjectsEntity param) action,
-    required String id,
+    required List<String> types,
   }) async {
     bool warning = false;
+    int? selectedType;
 
-    showDialog(
+    await showDialog(
       context: context,
       builder:
           (context) => StatefulBuilder(
@@ -85,38 +81,30 @@ class PopUp {
                         children: [
                           if (warning)
                             const Text(
-                              "Preencha o nome do projeto e selecione o tipo.",
+                              "Preencha o nome e selecione o tipo.",
                               style: TextStyle(color: Colors.red),
                             ),
                           styledTextField("Name", controller, false),
                           const SizedBox(height: 15),
                           DropdownButton<int>(
-                            value: _selectedType,
+                            value:
+                                selectedType, // Defina a variável que armazena o valor selecionado
                             isExpanded: true,
-                            hint: const Text('Selecione o tipo do projeto'),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 0,
-                                child: Text("Ler sensor"),
-                              ),
-                              DropdownMenuItem(
-                                value: 1,
-                                child: Text("Test"),
-                              ), // TODO: remover o test
-                            ],
-                            onChanged: (value) {
+                            hint: const Text('Selecione o tipo'),
+                            onChanged: (int? newValue) {
                               setState(() {
-                                _selectedType = value;
+                                selectedType = newValue!;
                               });
                             },
-                          ),
-                          const SizedBox(height: 15),
-                          const Text(
-                            "Funcionalidades",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            items:
+                                types.asMap().entries.map((entry) {
+                                  int index = entry.key;
+                                  String value = entry.value;
+                                  return DropdownMenuItem<int>(
+                                    value: index,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
                           ),
                         ],
                       ),
@@ -124,24 +112,11 @@ class PopUp {
                     actions: [
                       TextButton(
                         onPressed: () {
-                          // TODO: melhorar esta parte
-                          if (_selectedType == null ||
-                              controller.text.isEmpty) {
+                          if (selectedType == null || controller.text.isEmpty) {
                             setState(() {
                               warning = true;
                             });
                           } else {
-                            if (_selectedType == 0) {
-                              ReaderModel temp = ReaderModel(
-                                id: id,
-                                name: controller.text,
-                                type: types[_selectedType!],
-                                inCloud: false,
-                                createdOn: DateTime.now(),
-                              );
-                              action(temp);
-                            }
-                            _selectedType = null;
                             Navigator.pop(context);
                           }
                         },
@@ -149,7 +124,6 @@ class PopUp {
                       ),
                       TextButton(
                         onPressed: () {
-                          controller.clear();
                           Navigator.pop(context);
                         },
                         child: const Text(cancelButton),
@@ -161,5 +135,7 @@ class PopUp {
             },
           ),
     );
+
+    return selectedType == null ? null : types[selectedType!];
   }
 }

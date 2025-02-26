@@ -1,0 +1,2 @@
+D:/PFC/pfc_app/android/app/.cxx/Debug/2q4g5j38/arm64-v8a/CMakeFiles/edit_cache.dir
+D:/PFC/pfc_app/android/app/.cxx/Debug/2q4g5j38/arm64-v8a/CMakeFiles/rebuild_cache.dir

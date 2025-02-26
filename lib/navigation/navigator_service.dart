@@ -20,42 +20,55 @@ class NavigatorService {
     navigatorKey.currentState?.pushReplacementNamed(routeName);
   }
 
+  void navigateToPushNamedWithArgs(String routeName, dynamic args) {
+    navigatorKey.currentState?.pushNamed(routeName, arguments: args);
+  }
+
+  void navigateToPushReplacementNamedWithArgs(String routeName, dynamic args) {
+    navigatorKey.currentState?.pushReplacementNamed(routeName, arguments: args);
+  }
+
   // Retornar para a tela anterior
   void goBack() {
     navigatorKey.currentState?.pop();
   }
 
   void showErrorPopUp(String msg, String title) {
-    popUp.error(
+    popUp.error(navigatorKey.currentState!.overlay!.context, msg, title);
+  }
+
+  Future<bool> showWarningPopUp(
+    String msg,
+    String title, {
+    String firstButton = okButton,
+  }) async {
+    bool? result = await popUp.warning(
       navigatorKey.currentState!.overlay!.context,
       msg,
       title,
+      firstButton: firstButton,
     );
-  }
-
-  Future<bool> showWarningPopUp(String msg, String title,
-      {String firstButton = okButton}) async {
-    bool? result = await popUp.warning(
-        navigatorKey.currentState!.overlay!.context, msg, title,
-        firstButton: firstButton);
     log(result.toString(), name: "Navigator");
     return result;
   }
 
-  void showAddProjectPopUp(TextEditingController controller, String id,
-      Function(ProjectsEntity) action) {
-    popUp.addProject(
+  Future<String?> showAddProjectPopUp(
+    TextEditingController controller,
+    List<String> types,
+  ) async {
+    String? type = await popUp.addProject(
       context: navigatorKey.currentState!.overlay!.context,
       controller: controller,
-      action: action,
-      id: id,
+      types: types,
     );
+
+    return type;
   }
 
   void snackMessage(String msg) {
-    ScaffoldMessenger.of(navigatorKey.currentState!.overlay!.context)
-        .showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    //TODO: usar
+    ScaffoldMessenger.of(
+      navigatorKey.currentState!.overlay!.context,
+    ).showSnackBar(SnackBar(content: Text(msg)));
   }
 }

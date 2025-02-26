@@ -27,6 +27,8 @@ class DB {
     await db.execute(_experiments);
     await db.execute(_singleData);
     await db.execute(_dualData);
+    await db.execute(_stringData);
+    await db.execute(_calibrationData);
   }
 
   String get _projects => '''
@@ -66,6 +68,26 @@ class DB {
     yValue TEXT,
     xUnit TEXT,
     yUnit TEXT
+    );
+  ''';
+
+  String get _stringData => '''
+  CREATE TABLE stringData (
+    expId TEXT PRIMARY KEY,
+    xLabel TEXT,
+    yLabel TEXT,
+    title TEXT
+    );
+  ''';
+
+  String get _calibrationData => '''
+  CREATE TABLE calibrationData (
+    expId TEXT PRIMARY KEY,
+    type TEXT,
+    gain TEXT,
+    bias TEXT,
+    windowLength TEXT,
+    tau TEXT
     );
   ''';
 }

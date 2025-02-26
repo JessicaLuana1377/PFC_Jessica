@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 const String appBarTitle = "Calibrador de Sensor";
 
+const double rate = 0.8;
+
 const Color linkColor = Colors.blue;
 
 // Messages
@@ -37,13 +39,36 @@ const String yesButton = "Sim";
 // Project types
 /* TODO: trocar isso para uma forma mais segura,
     talvez, fazer tudo isso como constante no arquivo de constantes */
-const List<String> types = ["Leitura"];
+const List<String> projectTypes = ["Ler sensor"];
 
-// strings das tabelas SQL
+// Experiments types
+//TODO: talvez trocar isso
+const List<String> readerTypes = ["Ler", "Calibrar", "Ler Buffer"];
+
+// types of calibration
+const String linearCal = "Linear";
+const String dynamicCal = "Dinâmica";
+const String polyCal = "Polinomial";
+const String movingAverageCal = "Média Movel";
+
+// const List<String> calibrationTypes = [linearCal, dynamicCal, polyCal, movingAverageCal]
+
+// Default calibration experiments types
+const List<String> calibrationDefaultTypes = [
+  "Média Movel",
+  "Adicionar equação linear",
+  "Adicionar equação dinâmica",
+];
+
+// strings das tabelas SQL -- titulos
 const String projectsTable = "projects";
 const String expTable = "experiments";
 const String singleDataTable = "singleData";
 const String dualDataTable = "dualData";
+const String stringDataTable = "stringData";
+const String calibrationDalaTable = "calibrationData";
+
+// strings das tabelas SQL -- colunas
 const String idCol = "id";
 const String nameCol = "name";
 const String typeCol = "type";
@@ -56,3 +81,10 @@ const String xValueCol = "xValue";
 const String yValueCol = "yValue";
 const String xUnitCol = "xUnit";
 const String yUnitCol = "yUnit";
+const String xLabelCol = "xLavel";
+const String yLabelCol = "yLaber";
+const String titleCol = "title";
+const String gainCol = "gain";
+const String biasCol = "bias";
+const String windowLengthCol = "windowLength";
+const String tauCol = "tauCol";

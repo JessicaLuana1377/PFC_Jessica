@@ -1,7 +1,6 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 
@@ -21,7 +20,6 @@ class _HomePageState extends State<HomePage> {
     currentUser = viewModel.currentUser!;
     super.initState();
     viewModel.fetchDataFromDatabase();
-    // TODO: buscar todos os projetos que o usuario tem
   }
 
   @override
@@ -37,6 +35,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               ElevatedButton(
+                //TODO: remover
                 onPressed: () {
                   viewModel.addAll();
                 },
@@ -49,7 +48,7 @@ class _HomePageState extends State<HomePage> {
                     return const Column(
                       children: [
                         SizedBox(height: 50),
-                        const Center(
+                        Center(
                           child: Text(
                             "Nenhum projeto adicionado",
                             style: TextStyle(fontSize: 20),
@@ -76,15 +75,23 @@ class _HomePageState extends State<HomePage> {
                                   title: Text(
                                     viewModel.localProjectList[index].name,
                                   ),
-                                  subtitle: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                  subtitle: Column(
                                     children: [
-                                      Text(
-                                        "Tipo: ${viewModel.localProjectList[index].type}",
+                                      Row(
+                                        children: [
+                                          Text(
+                                            "Tipo: ${viewModel.localProjectList[index].type}",
+                                          ),
+                                        ],
                                       ),
-                                      Text(
-                                        "Criado em: ${viewModel.localProjectList[index].createdOn}",
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            "Criado em: ${DateFormat("dd-MM-yyyy").format(viewModel.localProjectList[index].createdOn)}",
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -111,7 +118,6 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                   onTap: () {
                                     viewModel.goTo(
-                                      context,
                                       viewModel.localProjectList[index],
                                     );
                                   },
