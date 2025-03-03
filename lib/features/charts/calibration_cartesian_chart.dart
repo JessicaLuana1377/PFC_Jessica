@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -8,7 +9,6 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 class CalibrationCartesianChart {
   String xlabel = "xlabel";
   String ylabel = "ylabel";
-  //TODO: adicionar uma forma de mudar isso
   String title = 'Gráfico de Demonstração';
 
   final Calibration calibration;
@@ -36,7 +36,7 @@ class CalibrationCartesianChart {
     }
   }
 
-  void atualization(List<DualValueModel> data) {
+  void update(List<DualValueModel> data) {
     _chartDualData.addAll(data);
     for (int i = 0; i < data.length; i++) {
       calibration.addPoint(point: data[i].yValue, standard: data[i].xValue);
@@ -45,13 +45,13 @@ class CalibrationCartesianChart {
     _notifyDataChanged();
   }
 
-  void _makeCalibration({double? input}) {
-    if (calibration.type == "Linear") {
+  void _makeCalibration() {
+    if (calibration.type == linearCal) {
       calibration.calculate();
       _doingLinear();
       return;
-    } else if (input != null) {
-      List<double> temp = calibration.calculate(input: input);
+    } else if (calibration.type == dynamicCal) {
+      List<double> temp = calibration.calculate();
       _doingDynamic(temp);
     } else {
       calibration.calculate();
@@ -65,8 +65,6 @@ class CalibrationCartesianChart {
       time: DateTime(1),
       xValue: _chartDualData.first.xValue,
       yValue: calibration.applying(_chartDualData.first.yValue),
-      xUnit: "",
-      yUnit: "",
     );
 
     DualValueModel end = DualValueModel(
@@ -74,8 +72,6 @@ class CalibrationCartesianChart {
       time: DateTime(1),
       xValue: _chartDualData.last.xValue,
       yValue: calibration.applying(_chartDualData.last.yValue),
-      xUnit: "",
-      yUnit: "",
     );
 
     _calibration.add(begin);
@@ -91,8 +87,6 @@ class CalibrationCartesianChart {
         time: DateTime(1),
         xValue: _chartDualData.first.xValue,
         yValue: data[i],
-        xUnit: "",
-        yUnit: "",
       );
       _calibration.add(temp);
     }

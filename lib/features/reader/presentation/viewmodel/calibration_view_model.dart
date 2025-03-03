@@ -1,24 +1,81 @@
-import 'dart:developer';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/utils/result.dart';
+import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
+import 'package:pfc_app/navigation/navigator_service.dart';
 
 class CalibrationViewModel extends ChangeNotifier {
   final CalibrationCartesianChart chart;
   final DBManipulator _db;
+  final NavigatorService navigator;
   late ExpModel me; // TODO: fazer deste um value notifier
+  final BleHandler bleHandler = GetIt.I<BleHandler>();
 
-  CalibrationViewModel(this.chart, this._db);
+  CalibrationViewModel(this.chart, this._db, this.navigator);
 
+  bool showEditingFields = false;
+  double readValeu = 0;
+  double _ta = 1; // 1 segundo
   TextEditingController aController = TextEditingController();
   TextEditingController bController = TextEditingController();
   TextEditingController xController = TextEditingController();
   TextEditingController yController = TextEditingController();
   TextEditingController taController = TextEditingController();
+  TextEditingController titleController = TextEditingController();
+
+  final String _serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+  final String _characteristicUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+  late Timer readingPeriod;
+
+  double get ta => _ta;
+
+  @override
+  void dispose() {
+    readingPeriod.cancel();
+    aController.dispose();
+    bController.dispose();
+    xController.dispose();
+    yController.dispose();
+    taController.dispose();
+    titleController.dispose();
+    bleHandler.isReading = false;
+    super.dispose();
+  }
+
+  void update() {
+    me.xUnit = aController.text;
+    me.yUnit = bController.text;
+
+    aController.clear();
+    bController.clear();
+  }
+
+  void saveNames() {
+    Map<String, String> temp = {
+      titleCol: titleController.text,
+      xLabelCol: xController.text,
+      yLabelCol: yController.text,
+      expIdCol: me.id,
+    };
+
+    chart.title = titleController.text;
+    chart.xlabel = xController.text;
+    chart.ylabel = yController.text;
+
+    titleController.clear();
+    xController.clear();
+    yController.clear();
+
+    _db.insertData(stringDataTable, temp);
+  }
 
   Future<void> fetchDataFromDatabase() async {
     final List<Map<String, dynamic>>? data = await _db.getDualData(me.id);
@@ -28,28 +85,51 @@ class CalibrationViewModel extends ChangeNotifier {
     );
 
     if (strings != null) {
-      chart.title = strings[0][titleCol];
-      chart.xlabel = strings[0][xLabelCol];
-      chart.ylabel = strings[0][yLabelCol];
+      chart.title = strings[titleCol];
+      chart.xlabel = strings[xLabelCol];
+      chart.ylabel = strings[yLabelCol];
     }
 
     if (calibration != null) {
-      chart.calibration.type = calibration[0][typeCol];
+      chart.calibration.type = calibration[typeCol];
       chart.calibration.addParameters(
-        gain: double.parse(calibration[0][gainCol]),
-        bias: double.parse(calibration[0][biasCol]),
-        windowLength: int.parse(calibration[0][windowLengthCol]),
-        tau: double.parse(calibration[0][tauCol]),
+        gain: double.parse(calibration[gainCol]),
+        bias: double.parse(calibration[biasCol]),
+        windowLength: int.parse(calibration[windowLengthCol]),
+        tau: double.parse(calibration[tauCol]),
       );
     }
 
     if (data != null) {
       List<DualValueModel> dataConverted =
           data.map((map) => DualValueModel.fromMap(map)).toList();
-      chart.atualization(dataConverted);
+      chart.update(dataConverted);
     }
 
     notifyListeners();
+  }
+
+  void receivingSelectedCalibration(int value) {
+    chart.calibration.type = chart.calibration.types[value];
+  }
+
+  int getCalibrationType() {
+    int index = chart.calibration.types.indexOf(chart.calibration.type);
+    return index;
+  }
+
+  void addData() {
+    DualValueModel temp = DualValueModel(
+      expId: me.id,
+      time: DateTime.now(),
+      xValue: double.parse(xController.text),
+      yValue: readValeu,
+    );
+
+    xController.clear();
+
+    _db.insertData(dualDataTable, temp.toMap());
+    chart.addPoint(temp);
   }
 
   Widget makeTable() {
@@ -57,13 +137,11 @@ class CalibrationViewModel extends ChangeNotifier {
       return const Center(child: Text("Nenhum dado."));
     }
     return DataTable(
-      columns: const [
-        DataColumn(label: Text("Horário")),
-        DataColumn(label: Text("X")),
-        DataColumn(label: Text("Unidade")),
-        DataColumn(label: Text("Y")),
-        DataColumn(label: Text("Unidade")),
-        DataColumn(label: Text("Excluir")),
+      columns: [
+        const DataColumn(label: Text("Horário")),
+        DataColumn(label: Text("X (${me.xUnit})")),
+        DataColumn(label: Text("Y(${me.yUnit})")),
+        const DataColumn(label: Text("Excluir")),
       ],
       rows:
           chart.chartData.map((item) {
@@ -71,9 +149,7 @@ class CalibrationViewModel extends ChangeNotifier {
               cells: [
                 DataCell(Text(item.time.toString())),
                 DataCell(Text(item.xValue.toString())),
-                DataCell(Text(item.xUnit)),
                 DataCell(Text(item.yValue.toString())),
-                DataCell(Text(item.yUnit)),
                 DataCell(
                   IconButton(icon: const Icon(Icons.delete), onPressed: () {}),
                 ),
@@ -81,5 +157,65 @@ class CalibrationViewModel extends ChangeNotifier {
             );
           }).toList(),
     );
+  }
+
+  void goTo(String route) {
+    navigator.navigateToPushNamed(route);
+  }
+
+  // bleHandler things
+
+  String get deviceConnected =>
+      bleHandler.deviceConnected?.id ?? "No device connected";
+  bool get isReading => bleHandler.isReading;
+
+  String getName() {
+    if (bleHandler.deviceConnected == null) {
+      return "No device connected";
+    } else if (bleHandler.deviceConnected!.name.isEmpty) {
+      return "Unknown device";
+    } else {
+      return bleHandler.deviceConnected!.name;
+    }
+  }
+
+  void startReading() {
+    if (bleHandler.connectionStatus == bleDisconnected) {
+      navigator.showErrorPopUp(noDeviceConnected, titleError);
+      return;
+    }
+    bleHandler.isReading = true;
+    notifyListeners();
+    readingPeriod = Timer.periodic(
+      Duration(milliseconds: (_ta * 1000).toInt()),
+      ((timer) async {
+        Result<String, String> result = await bleHandler.readCharacteristic(
+          deviceConnected,
+          _serviceUuid,
+          _characteristicUuid,
+        );
+        if (result is Success) {
+          String? value = result.getOrNull();
+          readValeu = double.parse(value!);
+          notifyListeners();
+        } else {
+          String? msg = result.getFailureOrNull();
+          navigator.showErrorPopUp(msg!, titleError);
+        }
+      }),
+    );
+  }
+
+  void stopReading() {
+    readingPeriod.cancel();
+    bleHandler.isReading = false;
+    notifyListeners();
+  }
+
+  void changeTA() {
+    stopReading();
+    _ta = double.parse(taController.text);
+    startReading();
+    taController.clear();
   }
 }

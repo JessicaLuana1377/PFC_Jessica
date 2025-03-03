@@ -47,6 +47,8 @@ class DB {
     name TEXT,
     projectId TEXT,
     type TEXT,
+    xUnit TEXT,
+    yUnit TEXT,
     createdOn TEXT
     );
   ''';
@@ -55,8 +57,7 @@ class DB {
   CREATE TABLE singleData (
     expId TEXT,
     time TEXT,
-    yValue TEXT,
-    yUnit TEXT
+    yValue TEXT
     );
   ''';
 
@@ -65,9 +66,7 @@ class DB {
     expId TEXT,
     time TEXT,
     xValue TEXT,
-    yValue TEXT,
-    xUnit TEXT,
-    yUnit TEXT
+    yValue TEXT
     );
   ''';
 

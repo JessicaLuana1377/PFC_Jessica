@@ -14,6 +14,7 @@ const msgSureDeleteAccount = "Tem certeza que deseja excluir a conta?";
 const msgReAutentication = "Para apagar a conta é necessário refazer o login.";
 const msgWarning = "Aviso";
 const msgConfirmation = "Confirmação";
+const titleError = "Erro";
 
 // Wrapper
 const String routeWrapper = "/wrapper";
@@ -30,6 +31,7 @@ const String routeReaderTablePage = "/readertablepage";
 const String routeCalHomePage = "/calhomepage";
 const String routeCalChartPage = "/calchartpage";
 const String routeCalTablePage = "/caltablepage";
+const String routeScanPage = "/scanpage";
 
 // Buttons
 const String okButton = "Ok";
@@ -88,3 +90,32 @@ const String gainCol = "gain";
 const String biasCol = "bias";
 const String windowLengthCol = "windowLength";
 const String tauCol = "tauCol";
+
+// BLE messages
+const String permissionError =
+    'Este aplicativo requer permissões específicas para '
+    'funcionar corretamente. Por favor, conceda as permissões para'
+    ' garantir o funcionamento adequado.';
+const String bluetoothOFF =
+    'Para escanear, é necessário ativar o Bluetooth do seu '
+    'dispositivo. Por favor, ligue o Bluetooth e tente novamente.';
+const String unsupportedBLE =
+    'Este dispositivo não suporta Bluetooth Low Energy.';
+const String locationDisabled =
+    'Serviços de localização estão desativados. '
+    'Ative-os para escanear dispositivos.';
+const String unknownError =
+    'Erro desconhecido, reinicie o aplicativo. Se o problema '
+    'persistir, reinstale.';
+const String noDeviceConnected =
+    "Para iniciar a leitura, conecte em algum dispositivo";
+const String msgDeviceConnected = 'Dispositivo conectado.';
+const String deviceDisconnected = 'Dispositivo desconectado.';
+const String serviceNotFound = 'Serviço não encontrado';
+const String characteristicNotFound = 'Caracteristica não encontrada';
+const String characteristicNotReadable = 'Caracteristica não permite leitura';
+const String characteristicNotWritable = 'Caracteristica não permite escrita';
+
+// Ble conection status
+const String bleConnected = "Conectado";
+const String bleDisconnected = "Desconectado";

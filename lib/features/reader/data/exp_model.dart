@@ -3,6 +3,8 @@ class ExpModel {
   final String name;
   final String projectId;
   final String type;
+  String xUnit;
+  String yUnit;
   final DateTime createdOn;
 
   ExpModel({
@@ -10,6 +12,8 @@ class ExpModel {
     required this.name,
     required this.projectId,
     required this.type,
+    this.xUnit = "N/I",
+    this.yUnit = "N/I",
     required this.createdOn,
   });
 
@@ -20,6 +24,8 @@ class ExpModel {
       name: map['name'],
       projectId: map['projectId'],
       type: map['type'],
+      xUnit: map['xUnit'],
+      yUnit: map['yUnit'],
       createdOn: createdOn,
     );
   }
@@ -30,6 +36,8 @@ class ExpModel {
       'name': name,
       'projectId': projectId,
       'type': type,
+      'xUnit': xUnit,
+      'yUnit': yUnit,
       'createdOn':
           createdOn.toIso8601String(), // Armazena como string no formato ISO
     };

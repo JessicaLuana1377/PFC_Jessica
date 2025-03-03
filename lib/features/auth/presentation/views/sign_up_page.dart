@@ -28,7 +28,12 @@ class SignUpPage extends StatelessWidget {
                   const SizedBox(height: 50.0),
                   styledTextField("Nome", viewModel.name, false),
                   const SizedBox(height: 10.0),
-                  styledTextField("Email", viewModel.email, false),
+                  styledTextField(
+                    "Email",
+                    viewModel.email,
+                    false,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
                   const SizedBox(height: 10.0),
                   styledTextField("Senha", viewModel.password, true),
                   const SizedBox(height: 20),
@@ -50,11 +55,13 @@ class SignUpPage extends StatelessWidget {
                         child: const Text(
                           "Entrar",
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, color: linkColor),
+                            fontWeight: FontWeight.bold,
+                            color: linkColor,
+                          ),
                         ),
-                      )
+                      ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),

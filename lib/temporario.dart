@@ -32,21 +32,18 @@ SingleValueModel dado1 = SingleValueModel(
   expId: "4",
   time: data1,
   yValue: 10.9,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado2 = SingleValueModel(
   expId: "4",
   time: data2,
   yValue: 15.6,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado3 = SingleValueModel(
   expId: "4",
   time: data3,
   yValue: 20.4,
-  yUnit: "Kg",
 );
 //////////////////////////////////////////////////////////////////////////////
 
@@ -62,27 +59,21 @@ DualValueModel dado4 = DualValueModel(
   expId: "5",
   time: data1,
   yValue: 10.9,
-  yUnit: "Kg",
   xValue: 1.1,
-  xUnit: "s",
 );
 
 DualValueModel dado5 = DualValueModel(
   expId: "5",
   time: data2,
   yValue: 15.6,
-  yUnit: "Kg",
   xValue: 4.7,
-  xUnit: "s",
 );
 
 DualValueModel dado6 = DualValueModel(
   expId: "5",
   time: data3,
   yValue: 20.4,
-  yUnit: "Kg",
   xValue: 8.0,
-  xUnit: "s",
 );
 //////////////////////////////////////////////////////////////////////////////
 
@@ -94,25 +85,18 @@ ExpModel exp3 = ExpModel(
   createdOn: data5,
 );
 
-SingleValueModel dado7 = SingleValueModel(
-  expId: "6",
-  time: data1,
-  yValue: 1.9,
-  yUnit: "Kg",
-);
+SingleValueModel dado7 = SingleValueModel(expId: "6", time: data1, yValue: 1.9);
 
 SingleValueModel dado8 = SingleValueModel(
   expId: "6",
   time: data2,
   yValue: 15.6,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado9 = SingleValueModel(
   expId: "6",
   time: data3,
   yValue: 27.4,
-  yUnit: "Kg",
 );
 
 ////////////////////////////////////////////////////////////////
@@ -138,21 +122,18 @@ SingleValueModel dado10 = SingleValueModel(
   expId: "7",
   time: data1,
   yValue: 19.9,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado11 = SingleValueModel(
   expId: "7",
   time: data2,
   yValue: 65.6,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado12 = SingleValueModel(
   expId: "7",
   time: data3,
   yValue: 120.4,
-  yUnit: "Kg",
 );
 
 //////////////////////////////////////////////////////////////////////////////
@@ -187,21 +168,18 @@ SingleValueModel dado13 = SingleValueModel(
   expId: "9",
   time: data1,
   yValue: 0.9,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado14 = SingleValueModel(
   expId: "9",
   time: data2,
   yValue: 14.6,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado15 = SingleValueModel(
   expId: "9",
   time: data3,
   yValue: 29.4,
-  yUnit: "Kg",
 );
 
 //////////////////////////////////////////////////////////////////////////////
@@ -217,21 +195,18 @@ SingleValueModel dado16 = SingleValueModel(
   expId: "10",
   time: data1,
   yValue: 101.9,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado17 = SingleValueModel(
   expId: "10",
   time: data2,
   yValue: 151.6,
-  yUnit: "Kg",
 );
 
 SingleValueModel dado18 = SingleValueModel(
   expId: "10",
   time: data3,
   yValue: 201.4,
-  yUnit: "Kg",
 );
 
 ////////////////////////////////////////////////////////////////

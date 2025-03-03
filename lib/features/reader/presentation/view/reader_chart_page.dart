@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
-import 'package:pfc_app/core/utils/calibration_field.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 
 class ReaderChartPage extends StatefulWidget {
@@ -20,8 +19,6 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
     viewModel = widget.viewModel;
     super.initState();
   }
-
-  int? selectedType;
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +52,10 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                   return Column(
                     children: [
                       if (viewModel.addCalibration) ...[
-                        calibrationField(
+                        dropdownField(
                           viewModel.calibrationOptions,
                           viewModel.receivingSelectedCalibration,
+                          viewModel.calibrationType,
                         ),
                         const SizedBox(height: 15),
                         if (viewModel.calibrationSelected)
@@ -82,14 +80,6 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                 ),
               ),
               const SizedBox(height: 15),
-              editingFields(
-                viewModel.showEditingFields,
-                viewModel.saveNames,
-                viewModel.xController,
-                viewModel.yController,
-                viewModel.titleController,
-              ),
-              const SizedBox(height: 15),
               const Text("Tempo de amostragem(s): "),
               const SizedBox(height: 15),
               Row(
@@ -110,6 +100,14 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                     child: const Text("Aplicar"),
                   ),
                 ],
+              ),
+              const SizedBox(height: 15),
+              editingFields(
+                viewModel.showEditingFields,
+                viewModel.saveNames,
+                viewModel.xController,
+                viewModel.yController,
+                viewModel.titleController,
               ),
             ],
           ),

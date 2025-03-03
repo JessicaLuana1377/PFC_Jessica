@@ -1,6 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_reactive_ble/flutter_reactive_ble.dart' as ble;
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:pfc_app/features/ble/data/ble_handler.dart';
+import 'package:pfc_app/features/ble/presentation/viewmodel/scan_page_model_view.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
 import 'package:pfc_app/features/charts/custom_cartesian_chart.dart';
@@ -18,6 +21,15 @@ import 'package:uuid/uuid.dart';
 final getIt = GetIt.instance;
 
 void setup() {
+  getIt.registerSingleton<PopUp>(PopUp());
+  getIt.registerSingleton<NavigatorService>(NavigatorService());
+
+  getIt.registerSingleton<ble.FlutterReactiveBle>(ble.FlutterReactiveBle());
+  getIt.registerSingleton<BleHandler>(BleHandler(getIt()));
+  getIt.registerSingleton<ScanPageModelView>(
+    ScanPageModelView(getIt(), getIt()),
+  );
+
   getIt.registerFactory<Calibration>(() => Calibration());
   getIt.registerFactory<CustomCartesianChart>(() => CustomCartesianChart());
   getIt.registerFactory<CalibrationCartesianChart>(
@@ -25,7 +37,7 @@ void setup() {
   );
 
   getIt.registerFactory<CalibrationViewModel>(
-    () => CalibrationViewModel(getIt(), getIt()),
+    () => CalibrationViewModel(getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<ReaderViewModel>(
     () => ReaderViewModel(getIt(), getIt()),
@@ -36,7 +48,6 @@ void setup() {
 
   getIt.registerSingleton<DBManipulator>(DBManipulator());
   getIt.registerSingleton<Uuid>(const Uuid());
-  getIt.registerSingleton<PopUp>(PopUp());
   getIt.registerSingleton<FirebaseAuth>(FirebaseAuth.instance);
   getIt.registerSingleton<AuthRepositoryImpl>(
     AuthRepositoryImpl(
@@ -46,7 +57,6 @@ void setup() {
       getIt(),
     ),
   );
-  getIt.registerSingleton<NavigatorService>(NavigatorService());
   getIt.registerSingleton<AuthViewModel>(AuthViewModel(getIt(), getIt()));
   getIt.registerSingleton<HomePageViewModel>(
     HomePageViewModel(getIt(), getIt(), getIt(), getIt()),

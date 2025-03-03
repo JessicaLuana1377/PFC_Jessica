@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:path/path.dart';
+import 'package:pfc_app/core/utils/decimal_point_input_formatter.dart';
 
 const TextStyle textStyleTitle = TextStyle(
   fontWeight: FontWeight.bold,
@@ -9,8 +9,9 @@ const TextStyle textStyleTitle = TextStyle(
 Widget styledTextField(
   String text,
   TextEditingController controller,
-  bool obscureText,
-) {
+  bool obscureText, {
+  TextInputType? keyboardType,
+}) {
   return TextField(
     controller: controller,
     decoration: InputDecoration(
@@ -19,6 +20,11 @@ Widget styledTextField(
       fillColor: Colors.white,
       filled: true,
     ),
+    keyboardType: keyboardType,
+    inputFormatters:
+        keyboardType == const TextInputType.numberWithOptions(decimal: true)
+            ? [DecimalTextInputFormatter()]
+            : [],
     obscureText: obscureText,
   );
 }
@@ -84,6 +90,38 @@ Widget editingFields(
               ],
             ),
           ],
+        ],
+      );
+    },
+  );
+}
+
+Widget dropdownField(List<String> types, Function(int) action, int? value) {
+  return StatefulBuilder(
+    builder: (context, setState) {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          DropdownButton<int>(
+            value: value, // Defina a variável que armazena o valor selecionado
+            isExpanded: false,
+            hint: const Text('Selecione o tipo'),
+            onChanged: (int? newValue) {
+              setState(() {
+                value = newValue;
+              });
+              action(newValue!);
+            },
+            items:
+                types.asMap().entries.map((entry) {
+                  int index = entry.key;
+                  String value = entry.value;
+                  return DropdownMenuItem<int>(
+                    value: index,
+                    child: Text(value),
+                  );
+                }).toList(),
+          ),
         ],
       );
     },

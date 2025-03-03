@@ -9,14 +9,11 @@ class SingleValueModel implements DataValueEntity {
   final DateTime time;
   @override
   final double yValue;
-  @override
-  final String yUnit;
 
   SingleValueModel({
     required this.expId,
     required this.time,
     required this.yValue,
-    required this.yUnit,
   });
 
   factory SingleValueModel.fromMap(Map<String, dynamic> map) {
@@ -25,7 +22,6 @@ class SingleValueModel implements DataValueEntity {
       expId: map['expId'],
       time: DateTime.parse(map['time']),
       yValue: double.parse(map['yValue']),
-      yUnit: map['yUnit'],
     );
   }
 
@@ -34,7 +30,6 @@ class SingleValueModel implements DataValueEntity {
       'expId': expId,
       'time': time.toIso8601String(),
       'yValue': yValue.toString(),
-      'yUnit': yUnit,
     };
   }
 }

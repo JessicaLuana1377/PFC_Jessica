@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 import 'package:pfc_app/features/auth/presentation/views/forgot_password_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/log_in_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/sign_up_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/verification_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/wrapper.dart';
+import 'package:pfc_app/features/ble/presentation/view/scan_page.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
 import 'package:pfc_app/features/home/presentation/home_page.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
@@ -58,5 +60,6 @@ class AppRoutes {
           ModalRoute.of(context)?.settings.arguments as CalibrationViewModel;
       return CalibrationTablePage(viewModel: arg);
     },
+    routeScanPage: (context) => const ScanPage(),
   };
 }

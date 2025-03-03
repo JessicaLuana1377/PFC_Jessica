@@ -31,7 +31,12 @@ class ForgotPasswordPage extends StatelessWidget {
                   "recuperação de senha. ",
                 ),
                 const SizedBox(height: 15),
-                styledTextField("Email", viewModel.email, false),
+                styledTextField(
+                  "Email",
+                  viewModel.email,
+                  false,
+                  keyboardType: TextInputType.emailAddress,
+                ),
                 const SizedBox(height: 15),
                 ElevatedButton(
                   onPressed: () {

@@ -27,6 +27,8 @@ class ReaderViewModel extends ChangeNotifier {
 
   Calibration calibrationClass = Calibration();
 
+  int? calibrationType; //TODO: arrumar isso aqui
+
   final List<ExpModel> existingCalibrations = [];
   final List<String> calibrationOptions = [];
 
@@ -69,6 +71,7 @@ class ReaderViewModel extends ChangeNotifier {
 
   void receivingSelectedCalibration(int value) {
     processingSelectedCalibration(value);
+    calibrationType = value;
   }
 
   Future<void> processingSelectedCalibration(int value) async {
@@ -105,7 +108,6 @@ class ReaderViewModel extends ChangeNotifier {
       columns: const [
         DataColumn(label: Text("Horário")),
         DataColumn(label: Text("Valor")),
-        DataColumn(label: Text("Unidade")),
         DataColumn(label: Text("Excluir")),
       ],
       rows:
@@ -114,7 +116,6 @@ class ReaderViewModel extends ChangeNotifier {
               cells: [
                 DataCell(Text(item.time.toString())),
                 DataCell(Text(item.yValue.toString())),
-                DataCell(Text(item.yUnit)),
                 DataCell(
                   IconButton(icon: const Icon(Icons.delete), onPressed: () {}),
                 ),
@@ -162,13 +163,27 @@ class ReaderViewModel extends ChangeNotifier {
                 const SizedBox(width: 15),
                 SizedBox(
                   width: isMovingAverage ? 100 : 80,
-                  child: styledTextField(first, fController, false),
+                  child: styledTextField(
+                    first,
+                    fController,
+                    false,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 15),
                 if (!isMovingAverage)
                   SizedBox(
                     width: 80,
-                    child: styledTextField(second, sController, false),
+                    child: styledTextField(
+                      second,
+                      sController,
+                      false,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                    ),
                   ),
                 const SizedBox(width: 15),
                 ElevatedButton(

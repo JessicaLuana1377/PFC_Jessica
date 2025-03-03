@@ -15,6 +15,8 @@ class Calibration extends ChangeNotifier {
   double biasP = 0;
   double tauP = 0;
   int windowLengthP = 5;
+  double _input = 1;
+  double _inputTime = 0;
 
   List<double> get measuredPoints => _measuredPoints;
 
@@ -43,6 +45,11 @@ class Calibration extends ChangeNotifier {
     notifyListeners();
   }
 
+  void addInput(double input, double inputTime) {
+    _input = input;
+    _inputTime = inputTime;
+  }
+
   void addParameters({
     double gain = 0,
     double bias = 0,
@@ -67,13 +74,13 @@ class Calibration extends ChangeNotifier {
     }
   }
 
-  List<double> calculate({double input = 1}) {
+  List<double> calculate() {
     switch (type) {
       case "Linear":
         _makeLinearRegression();
         return [];
       case "Dinâmica":
-        _calculateDynamicParameters(input);
+        _calculateDynamicParameters(_input, _inputTime);
         List<double> temp = [];
         for (int i = 0; i < _measuredPoints.length; i++) {
           temp.add(_measuredPoints[i]);
@@ -157,17 +164,26 @@ class Calibration extends ChangeNotifier {
     }
   }
 
-  void _calculateDynamicParameters(double input) {
+  void _calculateDynamicParameters(double input, double inputTime) {
     if (_measuredPoints.isEmpty || input == 0) return;
     if (_measuredPoints.length < 2) return;
 
-    gainP = (_measuredPoints.last - _measuredPoints.first) / input;
+    double firstMeasured = 0;
+    for (int i = 0; i < _standardPoints.length; i++) {
+      if (_standardPoints[i] >= inputTime) {
+        firstMeasured = _measuredPoints[i];
+        break;
+      }
+    }
+
+    gainP = (_measuredPoints.last - firstMeasured) / input;
 
     double target63 = _measuredPoints.first + 0.63 * (gainP * input);
 
     for (int i = 0; i < _measuredPoints.length; i++) {
       if (_measuredPoints[i] >= target63) {
-        tauP = _standardPoints[i] - _standardPoints.first;
+        tauP = _standardPoints[i] - inputTime;
+        break;
       }
     }
   }

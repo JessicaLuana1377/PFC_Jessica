@@ -3,8 +3,9 @@ import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
 
 class PopUp {
-  void error(BuildContext context, String message, String title) async {
-    showDialog(
+  Future<bool> error(BuildContext context, String message, String title) async {
+    bool result = false;
+    await showDialog(
       context: context,
       builder:
           (context) => AlertDialog(
@@ -14,12 +15,15 @@ class PopUp {
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
+                  result = true;
                 },
                 child: const Text(okButton),
               ),
             ],
           ),
     );
+
+    return result;
   }
 
   Future<bool> warning(

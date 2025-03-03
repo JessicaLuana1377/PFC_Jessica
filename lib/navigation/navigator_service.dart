@@ -33,8 +33,8 @@ class NavigatorService {
     navigatorKey.currentState?.pop();
   }
 
-  void showErrorPopUp(String msg, String title) {
-    popUp.error(navigatorKey.currentState!.overlay!.context, msg, title);
+  Future<void> showErrorPopUp(String msg, String title) async {
+    await popUp.error(navigatorKey.currentState!.overlay!.context, msg, title);
   }
 
   Future<bool> showWarningPopUp(

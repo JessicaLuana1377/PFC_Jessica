@@ -63,7 +63,7 @@ class ReaderHPViewModel extends ChangeNotifier {
 
   void goTo(BuildContext context, ExpModel exp) {
     // TODO: corrigir a navegação
-    if (exp.type == readerTypes[1] || exp.type == "Calibreção") {
+    if (exp.type == readerTypes[1] || exp.type == "Calibração") {
       //TODO: remover o calibração
       navigator.navigateToPushNamedWithArgs(routeCalHomePage, exp);
     } else {

@@ -8,17 +8,12 @@ class DualValueModel implements DataValueEntity {
   final double xValue;
   @override
   final double yValue;
-  final String xUnit;
-  @override
-  final String yUnit;
 
   DualValueModel({
     required this.expId,
     required this.time,
     required this.xValue,
     required this.yValue,
-    required this.xUnit,
-    required this.yUnit,
   });
 
   factory DualValueModel.fromMap(Map<String, dynamic> map) {
@@ -27,8 +22,6 @@ class DualValueModel implements DataValueEntity {
       time: DateTime.parse(map['time']),
       xValue: double.parse(map['xValue']),
       yValue: double.parse(map['yValue']),
-      xUnit: map['xUnit'],
-      yUnit: map['yUnit'],
     );
   }
 
@@ -38,8 +31,6 @@ class DualValueModel implements DataValueEntity {
       'time': time.toIso8601String(),
       'xValue': xValue.toString(),
       'yValue': yValue.toString(),
-      'xUnit': xUnit,
-      'yUnit': yUnit,
     };
   }
 }

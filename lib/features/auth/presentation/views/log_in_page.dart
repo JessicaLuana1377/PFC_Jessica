@@ -32,7 +32,12 @@ class _LogInPageState extends State<LogInPage> {
                 children: [
                   const Text("Login", style: textStyleTitle),
                   const SizedBox(height: 50.0),
-                  styledTextField("Email", viewModel.email, false),
+                  styledTextField(
+                    "Email",
+                    viewModel.email,
+                    false,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
                   const SizedBox(height: 10.0),
                   styledTextField("Senha", viewModel.password, true),
                   const SizedBox(height: 5),
@@ -45,7 +50,9 @@ class _LogInPageState extends State<LogInPage> {
                       child: const Text(
                         "Esqueceu a senha?",
                         style: TextStyle(
-                            fontWeight: FontWeight.bold, color: linkColor),
+                          fontWeight: FontWeight.bold,
+                          color: linkColor,
+                        ),
                       ),
                     ),
                   ),
@@ -63,28 +70,29 @@ class _LogInPageState extends State<LogInPage> {
                       return viewModel.logInWithGoogleCommand.isRunning
                           ? const CircularProgressIndicator()
                           : SizedBox(
-                              width: 240,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  viewModel.logInWithGoogleCommand.execute();
-                                },
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      height: 30,
-                                      width: 30,
-                                      child: buildImage(
-                                          imageAsset:
-                                              "assets/images/googleMenor.png"),
+                            width: 240,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                viewModel.logInWithGoogleCommand.execute();
+                              },
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    height: 30,
+                                    width: 30,
+                                    child: buildImage(
+                                      imageAsset:
+                                          "assets/images/googleMenor.png",
                                     ),
-                                    const Padding(
-                                      padding: EdgeInsets.all(8.0),
-                                      child: Text("Entrar com o Google"),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Text("Entrar com o Google"),
+                                  ),
+                                ],
                               ),
-                            );
+                            ),
+                          );
                     },
                   ),
                   const SizedBox(height: 15),
@@ -99,11 +107,13 @@ class _LogInPageState extends State<LogInPage> {
                         child: const Text(
                           " Criar conta",
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, color: linkColor),
+                            fontWeight: FontWeight.bold,
+                            color: linkColor,
+                          ),
                         ),
-                      )
+                      ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
