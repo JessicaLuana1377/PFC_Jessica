@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 
 class CalibrationTablePage extends StatefulWidget {
@@ -16,7 +16,6 @@ class _CalibrationTablePageState extends State<CalibrationTablePage> {
   @override
   void initState() {
     viewModel = widget.viewModel;
-    viewModel.fetchDataFromDatabase();
     super.initState();
   }
 
@@ -44,7 +43,7 @@ class _CalibrationTablePageState extends State<CalibrationTablePage> {
                 ),
               ),
               const SizedBox(height: 15),
-              ElevatedButton(onPressed: () {}, child: const Text("Baixar CSV")),
+              ElevatedButton(onPressed: () {}, child: const Text("Compartilhar CSV")),
             ],
           ),
         ),

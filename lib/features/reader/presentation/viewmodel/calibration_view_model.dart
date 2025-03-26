@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/ble_constants.dart';
+import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/core/utils/result.dart';
 import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
@@ -10,71 +13,91 @@ import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
+import 'package:uuid/uuid.dart';
 
 class CalibrationViewModel extends ChangeNotifier {
   final CalibrationCartesianChart chart;
   final DBManipulator _db;
   final NavigatorService navigator;
-  late ExpModel me; // TODO: fazer deste um value notifier
+  late ExpModel me;
   final BleHandler bleHandler = GetIt.I<BleHandler>();
 
-  CalibrationViewModel(this.chart, this._db, this.navigator);
+  CalibrationViewModel(this.chart, this._db, this.navigator) {
+    xController.text = "0";
+    yController.text = "0";
+  }
 
+  bool isManual = true;
   bool showEditingFields = false;
   double readValeu = 0;
-  double _ta = 1; // 1 segundo
-  TextEditingController aController = TextEditingController();
-  TextEditingController bController = TextEditingController();
   TextEditingController xController = TextEditingController();
   TextEditingController yController = TextEditingController();
   TextEditingController taController = TextEditingController();
-  TextEditingController titleController = TextEditingController();
+  TextEditingController inputController = TextEditingController();
 
   final String _serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
   final String _characteristicUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
 
   late Timer readingPeriod;
 
-  double get ta => _ta;
+  double get ta => chart.ta;
+  String get type => chart.calibration.type;
 
   @override
   void dispose() {
     readingPeriod.cancel();
-    aController.dispose();
-    bController.dispose();
     xController.dispose();
     yController.dispose();
     taController.dispose();
-    titleController.dispose();
+    inputController.dispose();
     bleHandler.isReading = false;
     super.dispose();
   }
 
-  void update() {
-    me.xUnit = aController.text;
-    me.yUnit = bController.text;
+  void updateNames(
+    String title,
+    String xLabel,
+    String yLabel,
+    String xUnit,
+    String yUnit,
+  ) {
+    me.xUnit = xUnit;
+    me.yUnit = yUnit;
 
-    aController.clear();
-    bController.clear();
-  }
-
-  void saveNames() {
     Map<String, String> temp = {
-      titleCol: titleController.text,
-      xLabelCol: xController.text,
-      yLabelCol: yController.text,
+      titleCol: title,
+      xLabelCol: xLabel,
+      yLabelCol: yLabel,
       expIdCol: me.id,
     };
 
-    chart.title = titleController.text;
-    chart.xlabel = xController.text;
-    chart.ylabel = yController.text;
+    chart.title = title;
+    chart.xlabel = xLabel;
+    chart.ylabel = yLabel;
 
-    titleController.clear();
-    xController.clear();
-    yController.clear();
+    notifyListeners();
+    _db.updateData(expTable, me.toMap());
+    _db.updateData(stringDataTable, temp);
+  }
 
-    _db.insertData(stringDataTable, temp);
+  void saveCalibrationData() {
+    Map<String, String> temp = {
+      idCol: me.id,
+      typeCol: chart.calibration.type,
+      gainCol: chart.calibration.parameters.gain.toString(),
+      biasCol: chart.calibration.parameters.bias.toString(),
+      tauCol: chart.calibration.parameters.tau.toString(),
+      windowLengthCol: chart.calibration.parameters.windowLength.toString(),
+    };
+
+    _db.updateData(calibrationDataTable, temp);
+  }
+
+  void addInput() {
+    chart.calibration.addInput(
+      double.parse(inputController.text),
+      DateTime.now().millisecondsSinceEpoch.toDouble(),
+    );
   }
 
   Future<void> fetchDataFromDatabase() async {
@@ -92,11 +115,11 @@ class CalibrationViewModel extends ChangeNotifier {
 
     if (calibration != null) {
       chart.calibration.type = calibration[typeCol];
-      chart.calibration.addParameters(
-        gain: double.parse(calibration[gainCol]),
-        bias: double.parse(calibration[biasCol]),
-        windowLength: int.parse(calibration[windowLengthCol]),
-        tau: double.parse(calibration[tauCol]),
+      chart.calibration.parameters.completeUpdate(
+        double.parse(calibration[gainCol]),
+        double.parse(calibration[biasCol]),
+        double.parse(calibration[tauCol]),
+        int.parse(calibration[windowLengthCol]),
       );
     }
 
@@ -111,22 +134,37 @@ class CalibrationViewModel extends ChangeNotifier {
 
   void receivingSelectedCalibration(int value) {
     chart.calibration.type = chart.calibration.types[value];
+    if (type == dynamicCal) {
+      isManual = false;
+    }
+    notifyListeners();
   }
 
-  int getCalibrationType() {
+  int getCalibrationTypeIndex() {
     int index = chart.calibration.types.indexOf(chart.calibration.type);
     return index;
   }
 
   void addData() {
-    DualValueModel temp = DualValueModel(
-      expId: me.id,
-      time: DateTime.now(),
-      xValue: double.parse(xController.text),
-      yValue: readValeu,
-    );
+    DualValueModel temp;
 
-    xController.clear();
+    if (chart.calibration.type == dynamicCal) {
+      temp = DualValueModel(
+        id: const Uuid().v1(),
+        expId: me.id,
+        time: DateTime.now(),
+        xValue: DateTime.now().millisecondsSinceEpoch.toDouble(),
+        yValue: readValeu,
+      );
+    } else {
+      temp = DualValueModel(
+        id: const Uuid().v1(),
+        expId: me.id,
+        time: DateTime.now(),
+        xValue: double.parse(xController.text),
+        yValue: isManual ? readValeu : double.parse(yController.text),
+      );
+    }
 
     _db.insertData(dualDataTable, temp.toMap());
     chart.addPoint(temp);
@@ -151,7 +189,12 @@ class CalibrationViewModel extends ChangeNotifier {
                 DataCell(Text(item.xValue.toString())),
                 DataCell(Text(item.yValue.toString())),
                 DataCell(
-                  IconButton(icon: const Icon(Icons.delete), onPressed: () {}),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      _db.removeData(dualDataTable, item.id);
+                    },
+                  ),
                 ),
               ],
             );
@@ -187,7 +230,7 @@ class CalibrationViewModel extends ChangeNotifier {
     bleHandler.isReading = true;
     notifyListeners();
     readingPeriod = Timer.periodic(
-      Duration(milliseconds: (_ta * 1000).toInt()),
+      Duration(milliseconds: (chart.ta * 1000).toInt()),
       ((timer) async {
         Result<String, String> result = await bleHandler.readCharacteristic(
           deviceConnected,
@@ -196,7 +239,10 @@ class CalibrationViewModel extends ChangeNotifier {
         );
         if (result is Success) {
           String? value = result.getOrNull();
-          readValeu = double.parse(value!);
+          readValeu = double.parse(value ?? "0");
+          if (chart.calibration.type == dynamicCal) {
+            addData();
+          }
           notifyListeners();
         } else {
           String? msg = result.getFailureOrNull();
@@ -214,7 +260,7 @@ class CalibrationViewModel extends ChangeNotifier {
 
   void changeTA() {
     stopReading();
-    _ta = double.parse(taController.text);
+    chart.ta = double.parse(taController.text);
     startReading();
     taController.clear();
   }

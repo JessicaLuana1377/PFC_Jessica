@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
+import 'package:pfc_app/core/utils/widgets_of_equations.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 
 class ReaderChartPage extends StatefulWidget {
@@ -59,11 +60,17 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                         ),
                         const SizedBox(height: 15),
                         if (viewModel.calibrationSelected)
-                          viewModel.makeCalibrationEquation(),
+                          makeCalibrationEquation(
+                            viewModel.calibrationClass.type,
+                            viewModel.calibrationClass.parameters,
+                          ),
                         if (!viewModel.calibrarionSelectedIsExp &&
                             viewModel.calibrationSelected) ...[
                           const SizedBox(height: 15),
-                          viewModel.makeOptionalCalibrationFields(),
+                          makeOptionalCalibrationFields(
+                            viewModel.calibrationClass.type,
+                            viewModel.newParameters,
+                          ),
                         ],
                       ],
                     ],
@@ -102,13 +109,10 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                 ],
               ),
               const SizedBox(height: 15),
-              editingFields(
-                viewModel.showEditingFields,
-                viewModel.saveNames,
-                viewModel.xController,
-                viewModel.yController,
-                viewModel.titleController,
-              ),
+              // editingFields(//TODO: devolver isso aqui
+              //   viewModel.showEditingFields,
+              //   viewModel.saveNames,
+              // ),
             ],
           ),
         ),

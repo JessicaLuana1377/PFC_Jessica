@@ -2,6 +2,7 @@ import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
 import 'package:pfc_app/features/reader/data/single_value_model.dart';
+import 'package:uuid/uuid.dart';
 
 DateTime data1 = DateTime(2023, 5, 10, 8, 30); // 10 de maio de 2023, 08:30
 DateTime data2 = DateTime(2024, 8, 22, 14, 15); // 22 de agosto de 2024, 14:15
@@ -29,18 +30,21 @@ ExpModel exp1 = ExpModel(
 );
 
 SingleValueModel dado1 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "4",
   time: data1,
   yValue: 10.9,
 );
 
 SingleValueModel dado2 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "4",
   time: data2,
   yValue: 15.6,
 );
 
 SingleValueModel dado3 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "4",
   time: data3,
   yValue: 20.4,
@@ -56,6 +60,7 @@ ExpModel exp2 = ExpModel(
 );
 
 DualValueModel dado4 = DualValueModel(
+  id: Uuid().v1(),
   expId: "5",
   time: data1,
   yValue: 10.9,
@@ -63,6 +68,7 @@ DualValueModel dado4 = DualValueModel(
 );
 
 DualValueModel dado5 = DualValueModel(
+  id: Uuid().v1(),
   expId: "5",
   time: data2,
   yValue: 15.6,
@@ -70,6 +76,7 @@ DualValueModel dado5 = DualValueModel(
 );
 
 DualValueModel dado6 = DualValueModel(
+  id: Uuid().v1(),
   expId: "5",
   time: data3,
   yValue: 20.4,
@@ -85,15 +92,22 @@ ExpModel exp3 = ExpModel(
   createdOn: data5,
 );
 
-SingleValueModel dado7 = SingleValueModel(expId: "6", time: data1, yValue: 1.9);
+SingleValueModel dado7 = SingleValueModel(
+  id: Uuid().v1(),
+  expId: "6",
+  time: data1,
+  yValue: 1.9,
+);
 
 SingleValueModel dado8 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "6",
   time: data2,
   yValue: 15.6,
 );
 
 SingleValueModel dado9 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "6",
   time: data3,
   yValue: 27.4,
@@ -119,18 +133,21 @@ ExpModel exp4 = ExpModel(
 );
 
 SingleValueModel dado10 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "7",
   time: data1,
   yValue: 19.9,
 );
 
 SingleValueModel dado11 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "7",
   time: data2,
   yValue: 65.6,
 );
 
 SingleValueModel dado12 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "7",
   time: data3,
   yValue: 120.4,
@@ -165,18 +182,21 @@ ExpModel exp6 = ExpModel(
 );
 
 SingleValueModel dado13 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "9",
   time: data1,
   yValue: 0.9,
 );
 
 SingleValueModel dado14 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "9",
   time: data2,
   yValue: 14.6,
 );
 
 SingleValueModel dado15 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "9",
   time: data3,
   yValue: 29.4,
@@ -192,18 +212,21 @@ ExpModel exp7 = ExpModel(
 );
 
 SingleValueModel dado16 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "10",
   time: data1,
   yValue: 101.9,
 );
 
 SingleValueModel dado17 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "10",
   time: data2,
   yValue: 151.6,
 );
 
 SingleValueModel dado18 = SingleValueModel(
+  id: Uuid().v1(),
   expId: "10",
   time: data3,
   yValue: 201.4,

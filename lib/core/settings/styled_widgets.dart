@@ -31,11 +31,13 @@ Widget styledTextField(
 
 Widget editingFields(
   bool clicked,
-  Function() action,
-  TextEditingController x,
-  TextEditingController y,
-  TextEditingController title,
+  Function(String, String, String, String, String) action,
 ) {
+  TextEditingController x = TextEditingController();
+  TextEditingController y = TextEditingController();
+  TextEditingController title = TextEditingController();
+  TextEditingController xUnit = TextEditingController();
+  TextEditingController yUnit = TextEditingController();
   bool someoneEmpty = false;
   return StatefulBuilder(
     builder: (context, setState) {
@@ -70,15 +72,32 @@ Widget editingFields(
                 const SizedBox(height: 15),
                 styledTextField("yLabel", y, false),
                 const SizedBox(height: 15),
+                styledTextField("xUnit", xUnit, false),
+                const SizedBox(height: 15),
+                styledTextField("yUnit", yUnit, false),
+                const SizedBox(height: 15),
                 ElevatedButton(
                   onPressed: () {
                     if (title.text.isNotEmpty &&
                         x.text.isNotEmpty &&
-                        y.text.isNotEmpty) {
+                        y.text.isNotEmpty &&
+                        xUnit.text.isNotEmpty &&
+                        yUnit.text.isNotEmpty) {
                       setState(() {
                         someoneEmpty = false;
                       });
-                      action();
+                      action(
+                        title.text,
+                        x.text,
+                        y.text,
+                        xUnit.text,
+                        yUnit.text,
+                      );
+                      x.clear();
+                      y.clear();
+                      title.clear();
+                      xUnit.clear();
+                      yUnit.clear();
                     } else {
                       setState(() {
                         someoneEmpty = true;

@@ -5,6 +5,7 @@ class ExpModel {
   final String type;
   String xUnit;
   String yUnit;
+  String calibrationId;
   final DateTime createdOn;
 
   ExpModel({
@@ -12,9 +13,10 @@ class ExpModel {
     required this.name,
     required this.projectId,
     required this.type,
+    required this.createdOn,
+    this.calibrationId = "N/I",
     this.xUnit = "N/I",
     this.yUnit = "N/I",
-    required this.createdOn,
   });
 
   factory ExpModel.fromMap(Map<String, dynamic> map) {
@@ -24,9 +26,10 @@ class ExpModel {
       name: map['name'],
       projectId: map['projectId'],
       type: map['type'],
+      createdOn: createdOn,
+      calibrationId: map['calibrationId'],
       xUnit: map['xUnit'],
       yUnit: map['yUnit'],
-      createdOn: createdOn,
     );
   }
 
@@ -38,6 +41,7 @@ class ExpModel {
       'type': type,
       'xUnit': xUnit,
       'yUnit': yUnit,
+      'calibrationId': calibrationId,
       'createdOn':
           createdOn.toIso8601String(), // Armazena como string no formato ISO
     };

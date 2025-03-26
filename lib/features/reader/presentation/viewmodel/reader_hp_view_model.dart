@@ -1,7 +1,9 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/experiment_types.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
@@ -58,7 +60,7 @@ class ReaderHPViewModel extends ChangeNotifier {
   // void removeDataFromCloud() {}
 
   Future<void> removeExpFromDatabase(ExpModel exp) async {
-    await _db.removeData(expTable, exp.id, exp.createdOn.toIso8601String());
+    await _db.removeData(expTable, exp.id);
   }
 
   void goTo(BuildContext context, ExpModel exp) {

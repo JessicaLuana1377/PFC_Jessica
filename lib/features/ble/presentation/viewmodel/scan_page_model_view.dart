@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
 import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 

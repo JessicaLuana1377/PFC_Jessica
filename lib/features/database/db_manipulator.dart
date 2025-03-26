@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'db.dart';
@@ -106,7 +106,7 @@ class DBManipulator extends ChangeNotifier {
 
     List<Map<String, dynamic>> result = await db.query(
       stringDataTable,
-      where: '$expIdCol = ?',
+      where: '$idCol = ?',
       whereArgs: [expId],
     );
 
@@ -121,8 +121,8 @@ class DBManipulator extends ChangeNotifier {
     db = await DB.instance.database;
 
     List<Map<String, dynamic>> result = await db.query(
-      calibrationDalaTable,
-      where: '$expIdCol = ?',
+      calibrationDataTable,
+      where: '$idCol = ?',
       whereArgs: [expId],
     );
 
@@ -146,24 +146,20 @@ class DBManipulator extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> removeData(String table, String id, String time) async {
+  Future<void> removeData(String table, String id) async {
     log("removeData", name: "db_manipulator");
     db = await DB.instance.database;
 
-    String idColumn = idCol;
-    String timeColumn = createdOnCol;
-
-    if (table == singleDataTable || table == dualDataTable) {
-      idColumn = expIdCol;
-      timeColumn = timeCol;
-    }
-
-    await db.delete(
-      table,
-      where: "$idColumn = ? AND $timeColumn = ?",
-      whereArgs: [id, time],
-    );
+    await db.delete(table, where: "$idCol = ?", whereArgs: [id]);
 
     notifyListeners();
+  }
+
+  Future<void> updateData(String table, Map<String, dynamic> map) async {
+    await db.insert(
+      table,
+      map,
+      conflictAlgorithm: ConflictAlgorithm.replace, // Atualiza se já existir
+    );
   }
 }

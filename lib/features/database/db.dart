@@ -36,7 +36,7 @@ class DB {
     id TEXT PRIMARY KEY,
     name TEXT,
     type TEXT,
-    inCLoud INTEGER,
+    inCloud INTEGER,
     createdOn TEXT
     );
   ''';
@@ -49,12 +49,14 @@ class DB {
     type TEXT,
     xUnit TEXT,
     yUnit TEXT,
-    createdOn TEXT
+    createdOn TEXT,
+    calibrationId TEXT
     );
   ''';
 
   String get _singleData => '''
   CREATE TABLE singleData (
+    id TEXT PRIMARY KEY,
     expId TEXT,
     time TEXT,
     yValue TEXT
@@ -63,6 +65,7 @@ class DB {
 
   String get _dualData => '''
   CREATE TABLE dualData (
+    id TEXT PRIMARY KEY,
     expId TEXT,
     time TEXT,
     xValue TEXT,
@@ -72,7 +75,7 @@ class DB {
 
   String get _stringData => '''
   CREATE TABLE stringData (
-    expId TEXT PRIMARY KEY,
+    id TEXT PRIMARY KEY,
     xLabel TEXT,
     yLabel TEXT,
     title TEXT
@@ -81,7 +84,7 @@ class DB {
 
   String get _calibrationData => '''
   CREATE TABLE calibrationData (
-    expId TEXT PRIMARY KEY,
+    id TEXT PRIMARY KEY,
     type TEXT,
     gain TEXT,
     bias TEXT,

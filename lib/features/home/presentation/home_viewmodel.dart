@@ -1,7 +1,11 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/buttons.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
+import 'package:pfc_app/core/settings/constants/project_types.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/core/utils/build_image.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
@@ -9,7 +13,6 @@ import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dar
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
-import 'package:pfc_app/features/reader/presentation/view/reader_project_home_page.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:pfc_app/temporario.dart';
 import 'package:uuid/uuid.dart';
@@ -88,7 +91,7 @@ class HomePageViewModel extends ChangeNotifier {
   void localRemove(ProjectsEntity item) {
     localProjectList.remove(item);
     notifyListeners();
-    _db.removeData(projectsTable, item.id, item.createdOn.toString());
+    _db.removeData(projectsTable, item.id);
     // TODO: adicionar caso nenhum exista
   }
 

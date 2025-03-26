@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -13,17 +13,13 @@ class CalibrationCartesianChart {
 
   final Calibration calibration;
 
-  CalibrationCartesianChart(
-    this.calibration, {
-    this.xlabel = "xlabel",
-    this.ylabel = "ylabel",
-    this.title = "title",
-  }) {
+  CalibrationCartesianChart(this.calibration) {
     calibration.addListener(init);
   }
 
   final List<DualValueModel> _chartDualData = [];
   final List<DualValueModel> _calibration = [];
+  double ta = 1;
 
   final _dataChangedController = StreamController<void>.broadcast();
   Stream get onDataChanged => _dataChangedController.stream;
@@ -38,6 +34,7 @@ class CalibrationCartesianChart {
 
   void update(List<DualValueModel> data) {
     _chartDualData.addAll(data);
+
     for (int i = 0; i < data.length; i++) {
       calibration.addPoint(point: data[i].yValue, standard: data[i].xValue);
     }
@@ -51,8 +48,8 @@ class CalibrationCartesianChart {
       _doingLinear();
       return;
     } else if (calibration.type == dynamicCal) {
-      List<double> temp = calibration.calculate();
-      _doingDynamic(temp);
+      calibration.calculate();
+      _doingDynamic();
     } else {
       calibration.calculate();
     }
@@ -61,6 +58,7 @@ class CalibrationCartesianChart {
   void _doingLinear() {
     _calibration.clear();
     DualValueModel begin = DualValueModel(
+      id: "id",
       expId: "expId",
       time: DateTime(1),
       xValue: _chartDualData.first.xValue,
@@ -68,6 +66,7 @@ class CalibrationCartesianChart {
     );
 
     DualValueModel end = DualValueModel(
+      id: "id",
       expId: "expId",
       time: DateTime(1),
       xValue: _chartDualData.last.xValue,
@@ -79,18 +78,44 @@ class CalibrationCartesianChart {
     _notifyDataChanged();
   }
 
-  void _doingDynamic(List<double> data) {
+  void _doingDynamic() {
     _calibration.clear();
-    for (int i = 0; i < data.length; i++) {
+    for (int i = 0; i < _chartDualData.length; i++) {
       DualValueModel temp = DualValueModel(
+        id: "id",
         expId: "expId",
         time: DateTime(1),
-        xValue: _chartDualData.first.xValue,
-        yValue: data[i],
+        xValue: _chartDualData[i].xValue,
+        yValue: calibration.applyingDynamic(_chartDualData[i].yValue, ta),
       );
       _calibration.add(temp);
     }
     _notifyDataChanged();
+  }
+
+  String getBestTimeUnit() {
+    if (_chartDualData.length < 2)
+      return "Seconds"; // Precisa de pelo menos 2 pontos
+
+    List<int> differences = [];
+
+    for (int i = 0; i < _chartDualData.length - 1; i++) {
+      int diffMs =
+          _chartDualData[i + 1].time
+              .difference(_chartDualData[i].time)
+              .inMilliseconds;
+      differences.add(diffMs);
+    }
+
+    double avgDiffMs = differences.reduce((a, b) => a + b) / differences.length;
+
+    if (avgDiffMs < 1000) {
+      return "Milliseconds"; // Menos de 1 segundo → milissegundos
+    }
+    if (avgDiffMs < 60000) return "Seconds"; // Menos de 1 minuto → segundos
+    if (avgDiffMs < 3600000) return "Minutes"; // Menos de 1 hora → minutos
+    if (avgDiffMs < 86400000) return "Hours"; // Menos de 1 dia → horas
+    return "Days"; // Acima de 1 dia → dias
   }
 
   void clear() {

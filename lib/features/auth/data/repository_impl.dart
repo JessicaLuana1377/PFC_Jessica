@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
 import 'package:pfc_app/features/auth/data/user_model.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/domain/auth_status.dart';
@@ -17,10 +17,14 @@ class AuthRepositoryImpl implements AuthRepository {
   final GoogleSignIn _googleSignIn;
   final Uuid _uuid;
   final AuthCredential Function({String? idToken, String? accessToken})
-      _googleAuthProvider;
+  _googleAuthProvider;
 
   AuthRepositoryImpl(
-      this._auth, this._googleSignIn, this._googleAuthProvider, this._uuid) {
+    this._auth,
+    this._googleSignIn,
+    this._googleAuthProvider,
+    this._uuid,
+  ) {
     _auth.setLanguageCode('pt');
     final user = convertUser(_auth.currentUser);
     refreshAuthStatus(user);
@@ -37,14 +41,19 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<UserEntity, String>> createUserWithEmailAndPassword(
-      String name, String email, String password) async {
+    String name,
+    String email,
+    String password,
+  ) async {
     log("createUserWithEmailAndPassword()", name: "Repository");
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
       return Failure(_getErrorMessage(msgErrorEmptyFields));
     }
     try {
       final cred = await _auth.createUserWithEmailAndPassword(
-          email: email, password: password);
+        email: email,
+        password: password,
+      );
       if (cred.user != null) {
         cred.user!.updateDisplayName(name);
         return Success(UserModel.fromFirebase(cred.user!));
@@ -72,14 +81,18 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<UserEntity, String>> logInWithEmailAndPassword(
-      String email, String password) async {
+    String email,
+    String password,
+  ) async {
     log("logInWithEmailAndPassword()", name: "Repository");
     if (email.isEmpty || password.isEmpty) {
       return Failure(_getErrorMessage(msgErrorEmptyFields));
     }
     try {
       final cred = await _auth.signInWithEmailAndPassword(
-          email: email, password: password);
+        email: email,
+        password: password,
+      );
       if (cred.user != null) {
         return Success(UserModel.fromFirebase(cred.user!));
       }
@@ -150,18 +163,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   Future<void> isEmailVerified({required int time}) async {
     log("isEmailVerified()", name: "Repository");
-    Timer.periodic(
-      Duration(seconds: time),
-      (timer) {
-        log("timer", name: "Repository");
-        _auth.currentUser?.reload();
-        if (_auth.currentUser!.emailVerified == true) {
-          timer.cancel();
-          final user = convertUser(_auth.currentUser);
-          refreshAuthStatus(user);
-        }
-      },
-    );
+    Timer.periodic(Duration(seconds: time), (timer) {
+      log("timer", name: "Repository");
+      _auth.currentUser?.reload();
+      if (_auth.currentUser!.emailVerified == true) {
+        timer.cancel();
+        final user = convertUser(_auth.currentUser);
+        refreshAuthStatus(user);
+      }
+    });
   }
 
   @override

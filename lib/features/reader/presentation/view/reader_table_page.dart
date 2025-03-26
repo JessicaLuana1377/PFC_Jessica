@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 
 class ReaderTablePage extends StatefulWidget {

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
+import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
-import '../../../../core/settings/constants.dart';
 import '../../../../core/settings/styled_widgets.dart';
 
 class SignUpPage extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
 import '../../../../core/settings/styled_widgets.dart';
@@ -50,9 +50,7 @@ class VerificationPage extends StatelessWidget {
                   onPressed: () {
                     viewModel.sendVerificationEmail();
                   },
-                  child: const Text(
-                    "Reenviar email",
-                  ),
+                  child: const Text("Reenviar email"),
                 ),
               ],
             ),

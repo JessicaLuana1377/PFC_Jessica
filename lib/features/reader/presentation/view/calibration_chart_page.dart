@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/ble_constants.dart';
+import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
+import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
+import 'package:pfc_app/core/utils/widgets_of_equations.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 
 class CalibrationChartPage extends StatefulWidget {
@@ -84,10 +88,11 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                           dropdownField(
                             viewModel.chart.calibration.types,
                             viewModel.receivingSelectedCalibration,
-                            viewModel.getCalibrationType(),
+                            viewModel.getCalibrationTypeIndex(),
                           ),
                         ],
                       ),
+                      warningsOfCalibration(),
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.5,
                         child: viewModel.chart.buildXYChart(),
@@ -96,30 +101,45 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text("Sensor (y): "),
-                          Text(
-                            "${viewModel.readValeu}",
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                          const SizedBox(width: 15),
-                          const Text("Padrão (x):"),
-                          const SizedBox(width: 15),
-                          SizedBox(
-                            width: 100,
-                            child: styledTextField(
-                              "Padrão",
-                              viewModel.xController,
-                              false,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
+                          viewModel.isManual
+                              ? SizedBox(
+                                width: 100,
+                                child: styledTextField(
+                                  "Sensor",
+                                  viewModel.yController,
+                                  false,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                ),
+                              )
+                              : Text(
+                                "${viewModel.readValeu}",
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                          if (viewModel.type != dynamicCal) ...[
+                            const SizedBox(width: 15),
+                            const Text("Padrão (x):"),
+                            const SizedBox(width: 15),
+                            SizedBox(
+                              width: 100,
+                              child: styledTextField(
+                                "Padrão",
+                                viewModel.xController,
+                                false,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 15),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           ElevatedButton(
                             onPressed: () {
@@ -131,13 +151,43 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                             },
                             child: Text(viewModel.isReading ? "Stop" : "Start"),
                           ),
-                          const SizedBox(width: 15),
-                          ElevatedButton(
-                            onPressed: () {
-                              viewModel.addData();
-                            },
-                            child: const Text("Adicionar"),
-                          ),
+                          if (viewModel.type != dynamicCal) ...[
+                            ElevatedButton(
+                              onPressed: () {
+                                if (!(viewModel.xController.text.isEmpty ||
+                                    (viewModel.yController.text.isEmpty &&
+                                        viewModel.isManual))) {
+                                  viewModel.addData();
+                                }
+                              },
+                              child: const Text("Adicionar"),
+                            ),
+                            Container(
+                              margin: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: Theme.of(context).primaryColor,
+                                  width: 2,
+                                ), // Borda azul
+                                borderRadius: BorderRadius.circular(
+                                  10,
+                                ), // Cantos arredondados
+                              ),
+                              width: 200,
+                              child: CheckboxListTile(
+                                title: const Text("Manual"),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                value: viewModel.isManual,
+                                onChanged: (value) {
+                                  setState(() {
+                                    viewModel.isManual = value ?? false;
+                                  });
+                                },
+                                activeColor: Theme.of(context).primaryColor,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ],
@@ -145,7 +195,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                 },
               ),
               const SizedBox(height: 15),
-              Text("Tempo de amostragem(s): ${viewModel.ta}"),
+              Text("Taxa de atualização(s): ${viewModel.ta}"),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -163,36 +213,9 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      viewModel.changeTA();
-                    },
-                    child: const Text("Aplicar"),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 90,
-                    child: styledTextField(
-                      "xUnit",
-                      viewModel.aController,
-                      false,
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  SizedBox(
-                    width: 90,
-                    child: styledTextField(
-                      "yUnit",
-                      viewModel.bController,
-                      false,
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  ElevatedButton(
-                    onPressed: () {
-                      viewModel.update();
+                      if (viewModel.taController.text.isNotEmpty) {
+                        viewModel.changeTA();
+                      }
                     },
                     child: const Text("Aplicar"),
                   ),
@@ -202,10 +225,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                 padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 child: editingFields(
                   viewModel.showEditingFields,
-                  viewModel.saveNames,
-                  viewModel.xController,
-                  viewModel.yController,
-                  viewModel.titleController,
+                  viewModel.updateNames,
                 ),
               ),
             ],
@@ -213,5 +233,98 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
         ),
       ),
     );
+  }
+
+  Widget warningsOfCalibration() {
+    String type = viewModel.type;
+    if (type == linearCal) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          makeCalibrationEquation(
+            linearCal,
+            viewModel.chart.calibration.parameters,
+          ),
+          const SizedBox(width: 15),
+          ElevatedButton(
+            onPressed: () {
+              viewModel.saveCalibrationData();
+            },
+            child: const Text("Salvar"),
+          ),
+        ],
+      );
+    } else if (type == dynamicCal) {
+      return Column(
+        children: [
+          const Center(
+            child: Text(
+              dynamicWarning,
+              style: TextStyle(color: Colors.red),
+              softWrap: true,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              const Text("Entrada: "),
+              SizedBox(
+                width: 100,
+                child: styledTextField(
+                  "Input",
+                  viewModel.inputController,
+                  false,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (viewModel.inputController.text.isNotEmpty) {
+                    viewModel.addInput();
+                  }
+                },
+                child: const Text("Adicionar"),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              makeCalibrationEquation(
+                type,
+                viewModel.chart.calibration.parameters,
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  viewModel.chart.calibration.calculate();
+                },
+                child: const Text("Calcular"),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  viewModel.saveCalibrationData();
+                },
+                child: const Text("Salvar"),
+              ),
+            ],
+          ),
+        ],
+      );
+    } else if (type == movingAverageCal) {
+      return const Center(
+        child: Text(
+          movingAverageWarning,
+          style: TextStyle(color: Colors.red),
+          softWrap: true,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return const SizedBox();
   }
 }

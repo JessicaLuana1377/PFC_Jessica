@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/ble_constants.dart';
 import 'package:pfc_app/features/ble/presentation/viewmodel/scan_page_model_view.dart';
 
 class ScanPage extends StatefulWidget {

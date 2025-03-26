@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/features/auth/presentation/views/forgot_password_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/log_in_page.dart';
 import 'package:pfc_app/features/auth/presentation/views/sign_up_page.dart';
@@ -18,8 +19,6 @@ import 'package:pfc_app/features/reader/presentation/view/reader_project_home_pa
 import 'package:pfc_app/features/reader/presentation/view/reader_table_page.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
-
-import '../core/settings/constants.dart';
 
 class AppRoutes {
   // Mapeando as rotas e suas respectivas telas

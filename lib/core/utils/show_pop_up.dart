@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/buttons.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
 
 class PopUp {

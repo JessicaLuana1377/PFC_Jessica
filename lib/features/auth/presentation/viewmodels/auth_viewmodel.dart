@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
+import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
-import 'package:pfc_app/core/settings/constants.dart';
 import 'package:pfc_app/core/utils/command.dart';
 import 'package:pfc_app/core/utils/result.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
@@ -55,12 +56,12 @@ class AuthViewModel extends ChangeNotifier {
 
   void createAccount() async {
     log("createAccount", name: "AuthViewModel");
-    Result<UserEntity, String> result =
-        await _auth.createUserWithEmailAndPassword(
-      _nameController.text,
-      _emailController.text,
-      _passwordController.text,
-    );
+    Result<UserEntity, String> result = await _auth
+        .createUserWithEmailAndPassword(
+          _nameController.text,
+          _emailController.text,
+          _passwordController.text,
+        );
 
     _nameController.clear();
     _emailController.clear();
@@ -92,7 +93,9 @@ class AuthViewModel extends ChangeNotifier {
   void logInWithEmailAndPassword() async {
     log("logInWithEmailAndPassword", name: "AuthViewModel");
     Result<UserEntity, String> result = await _auth.logInWithEmailAndPassword(
-        _emailController.text, _passwordController.text);
+      _emailController.text,
+      _passwordController.text,
+    );
 
     _emailController.clear();
     _passwordController.clear();
@@ -130,8 +133,9 @@ class AuthViewModel extends ChangeNotifier {
 
   void sendPasswordResetEmail() async {
     log("SendPasswordResetEmail", name: "AuthViewModel");
-    Result<void, String> result =
-        await _auth.sendPasswordResetLink(_emailController.text);
+    Result<void, String> result = await _auth.sendPasswordResetLink(
+      _emailController.text,
+    );
     checkFailure(result);
   }
 

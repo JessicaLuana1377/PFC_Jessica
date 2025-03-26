@@ -2,9 +2,8 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/buttons.dart';
 import 'package:pfc_app/core/utils/show_pop_up.dart';
-import 'package:pfc_app/features/home/domain/projects_entity.dart';
 
 class NavigatorService {
   static final GlobalKey<NavigatorState> navigatorKey =

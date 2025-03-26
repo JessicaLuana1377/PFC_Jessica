@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants.dart';
+import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
+import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
 import 'package:scidart/numdart.dart';
 
 class Calibration extends ChangeNotifier {
@@ -11,20 +12,14 @@ class Calibration extends ChangeNotifier {
   List<String> types = [linearCal, dynamicCal, polyCal, movingAverageCal];
   String type = "Linear";
 
-  double gainP = 1;
-  double biasP = 0;
-  double tauP = 0;
-  int windowLengthP = 5;
+  CalibrationParameters parameters = CalibrationParameters();
   double _input = 1;
   double _inputTime = 0;
 
   List<double> get measuredPoints => _measuredPoints;
 
   void clear() {
-    gainP = 1;
-    biasP = 0;
-    tauP = 0;
-    windowLengthP = 1;
+    parameters.completeUpdate(1, 0, 0, 1);
     _measuredPoints.clear();
     _standardPoints.clear();
     _movingAverage.clear();
@@ -50,45 +45,30 @@ class Calibration extends ChangeNotifier {
     _inputTime = inputTime;
   }
 
-  void addParameters({
-    double gain = 0,
-    double bias = 0,
-    double tau = 0,
-    int windowLength = 0,
-  }) {
+  void addParameters(double gain, double bias, double tau, int windowLength) {
     switch (type) {
       case "Linear":
-        gainP = gain;
-        biasP = bias;
+        parameters.partialUpdate(newGain: gain, newBias: bias);
         break;
       case "Média Movel":
-        windowLengthP = windowLength;
+        parameters.partialUpdate(newWindowLength: windowLength);
         break;
       case "Dinâmica":
-        gainP = gain;
-        tauP = tau;
+        parameters.partialUpdate(newGain: gain, newTau: tau);
         break;
       default:
-        //TODO: colocar algo aqui
         break;
     }
   }
 
-  List<double> calculate() {
+  void calculate() {
     switch (type) {
       case "Linear":
         _makeLinearRegression();
-        return [];
       case "Dinâmica":
         _calculateDynamicParameters(_input, _inputTime);
-        List<double> temp = [];
-        for (int i = 0; i < _measuredPoints.length; i++) {
-          temp.add(_measuredPoints[i]);
-        }
-        return temp;
       default:
-        //TODO: colocar algo aqui
-        return [];
+      //TODO: colocar algo aqui
     }
   }
 
@@ -109,7 +89,7 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingLinearRegression(double value) {
-    return value * gainP + biasP;
+    return value * parameters.gain + parameters.bias;
   }
 
   double applyingPolynomial(double value) {
@@ -132,7 +112,7 @@ class Calibration extends ChangeNotifier {
   double applyingMovingAverage(double value) {
     _movingAverage.add(value);
 
-    while (_movingAverage.length > windowLengthP) {
+    while (_movingAverage.length > parameters.windowLength) {
       _movingAverage.removeAt(0);
     }
 
@@ -140,9 +120,9 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingDynamic(double value, double ta) {
-    double alpha = exp(-ta / tauP);
+    double alpha = exp(-ta / parameters.tau);
 
-    double temp = alpha * oldValue + (1 - alpha) * gainP * value;
+    double temp = alpha * oldValue + (1 - alpha) * parameters.gain * value;
     oldValue = temp;
     return temp;
   }
@@ -159,8 +139,8 @@ class Calibration extends ChangeNotifier {
 
       var g = matrixDot(matrixInverse(X), y);
 
-      gainP = g.first.first;
-      biasP = g.last.first;
+      parameters.gain = g.first.first;
+      parameters.bias = g.last.first;
     }
   }
 
@@ -168,21 +148,21 @@ class Calibration extends ChangeNotifier {
     if (_measuredPoints.isEmpty || input == 0) return;
     if (_measuredPoints.length < 2) return;
 
-    double firstMeasured = 0;
+    double begining = 0;
     for (int i = 0; i < _standardPoints.length; i++) {
       if (_standardPoints[i] >= inputTime) {
-        firstMeasured = _measuredPoints[i];
+        begining = _measuredPoints[i];
         break;
       }
     }
 
-    gainP = (_measuredPoints.last - firstMeasured) / input;
+    parameters.gain = (_measuredPoints.last - begining) / input;
 
-    double target63 = _measuredPoints.first + 0.63 * (gainP * input);
+    double target63 = _measuredPoints.first + 0.63 * (parameters.gain * input);
 
     for (int i = 0; i < _measuredPoints.length; i++) {
       if (_measuredPoints[i] >= target63) {
-        tauP = _standardPoints[i] - inputTime;
+        parameters.tau = _standardPoints[i] - inputTime;
         break;
       }
     }
