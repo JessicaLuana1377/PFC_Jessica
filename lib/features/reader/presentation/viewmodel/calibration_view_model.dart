@@ -101,7 +101,7 @@ class CalibrationViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchDataFromDatabase() async {
-    final List<Map<String, dynamic>>? data = await _db.getDualData(me.id);
+    final List<Map<String, dynamic>>? data = await _db.getData(me.id);
     final Map<String, dynamic>? strings = await _db.getStringData(me.id);
     final Map<String, dynamic>? calibration = await _db.getCalibrationData(
       me.id,
@@ -124,8 +124,8 @@ class CalibrationViewModel extends ChangeNotifier {
     }
 
     if (data != null) {
-      List<DualValueModel> dataConverted =
-          data.map((map) => DualValueModel.fromMap(map)).toList();
+      List<ValueModel> dataConverted =
+          data.map((map) => ValueModel.fromMap(map)).toList();
       chart.update(dataConverted);
     }
 
@@ -146,10 +146,10 @@ class CalibrationViewModel extends ChangeNotifier {
   }
 
   void addData() {
-    DualValueModel temp;
+    ValueModel temp;
 
     if (chart.calibration.type == dynamicCal) {
-      temp = DualValueModel(
+      temp = ValueModel(
         id: const Uuid().v1(),
         expId: me.id,
         time: DateTime.now(),
@@ -157,7 +157,7 @@ class CalibrationViewModel extends ChangeNotifier {
         yValue: readValeu,
       );
     } else {
-      temp = DualValueModel(
+      temp = ValueModel(
         id: const Uuid().v1(),
         expId: me.id,
         time: DateTime.now(),
@@ -166,7 +166,7 @@ class CalibrationViewModel extends ChangeNotifier {
       );
     }
 
-    _db.insertData(dualDataTable, temp.toMap());
+    _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp);
   }
 
@@ -192,7 +192,7 @@ class CalibrationViewModel extends ChangeNotifier {
                   IconButton(
                     icon: const Icon(Icons.delete),
                     onPressed: () {
-                      _db.removeData(dualDataTable, item.id);
+                      _db.removeData(dataTable, item.id);
                     },
                   ),
                 ),

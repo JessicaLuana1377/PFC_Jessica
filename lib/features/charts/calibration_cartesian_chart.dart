@@ -17,14 +17,14 @@ class CalibrationCartesianChart {
     calibration.addListener(init);
   }
 
-  final List<DualValueModel> _chartDualData = [];
-  final List<DualValueModel> _calibration = [];
+  final List<ValueModel> _chartDualData = [];
+  final List<ValueModel> _calibration = [];
   double ta = 1;
 
   final _dataChangedController = StreamController<void>.broadcast();
   Stream get onDataChanged => _dataChangedController.stream;
 
-  List<DualValueModel> get chartData => _chartDualData;
+  List<ValueModel> get chartData => _chartDualData;
 
   void init() {
     if (calibration.type == "Linear") {
@@ -32,7 +32,7 @@ class CalibrationCartesianChart {
     }
   }
 
-  void update(List<DualValueModel> data) {
+  void update(List<ValueModel> data) {
     _chartDualData.addAll(data);
 
     for (int i = 0; i < data.length; i++) {
@@ -57,7 +57,7 @@ class CalibrationCartesianChart {
 
   void _doingLinear() {
     _calibration.clear();
-    DualValueModel begin = DualValueModel(
+    ValueModel begin = ValueModel(
       id: "id",
       expId: "expId",
       time: DateTime(1),
@@ -65,7 +65,7 @@ class CalibrationCartesianChart {
       yValue: calibration.applying(_chartDualData.first.yValue),
     );
 
-    DualValueModel end = DualValueModel(
+    ValueModel end = ValueModel(
       id: "id",
       expId: "expId",
       time: DateTime(1),
@@ -81,7 +81,7 @@ class CalibrationCartesianChart {
   void _doingDynamic() {
     _calibration.clear();
     for (int i = 0; i < _chartDualData.length; i++) {
-      DualValueModel temp = DualValueModel(
+      ValueModel temp = ValueModel(
         id: "id",
         expId: "expId",
         time: DateTime(1),
@@ -124,13 +124,13 @@ class CalibrationCartesianChart {
     _notifyDataChanged();
   }
 
-  void addPoint(DualValueModel newPoint) {
+  void addPoint(ValueModel newPoint) {
     _chartDualData.add(newPoint);
     calibration.addPoint(point: newPoint.yValue, standard: newPoint.xValue);
     sort();
   }
 
-  void removePoint(DualValueModel value) {
+  void removePoint(ValueModel value) {
     _chartDualData.remove(value);
     calibration.removePoint(point: value.yValue);
   }
@@ -157,19 +157,19 @@ class CalibrationCartesianChart {
       selectionType: SelectionType.point,
       tooltipBehavior: _tooltipBehavior(),
       series: <CartesianSeries>[
-        LineSeries<DualValueModel, double>(
+        LineSeries<ValueModel, double>(
           enableTooltip: true,
           dataSource: _chartDualData,
-          xValueMapper: (DualValueModel data, _) => data.xValue,
-          yValueMapper: (DualValueModel data, _) => data.yValue,
+          xValueMapper: (ValueModel data, _) => data.xValue,
+          yValueMapper: (ValueModel data, _) => data.yValue,
           markerSettings: const MarkerSettings(isVisible: true),
           // selectionBehavior: _selectionBehavior,
         ),
-        LineSeries<DualValueModel, double>(
+        LineSeries<ValueModel, double>(
           enableTooltip: true,
           dataSource: _calibration,
-          xValueMapper: (DualValueModel data, _) => data.xValue,
-          yValueMapper: (DualValueModel data, _) => data.yValue,
+          xValueMapper: (ValueModel data, _) => data.xValue,
+          yValueMapper: (ValueModel data, _) => data.yValue,
           markerSettings: const MarkerSettings(isVisible: true),
           // selectionBehavior: _selectionBehavior,
         ),

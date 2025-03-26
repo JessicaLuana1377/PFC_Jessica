@@ -1,7 +1,6 @@
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
-import 'package:pfc_app/features/reader/data/single_value_model.dart';
 import 'package:uuid/uuid.dart';
 
 DateTime data1 = DateTime(2023, 5, 10, 8, 30); // 10 de maio de 2023, 08:30
@@ -29,24 +28,27 @@ ExpModel exp1 = ExpModel(
   createdOn: data1,
 );
 
-SingleValueModel dado1 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado1 = ValueModel(
+  id: const Uuid().v1(),
   expId: "4",
   time: data1,
+  xValue: 0,
   yValue: 10.9,
 );
 
-SingleValueModel dado2 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado2 = ValueModel(
+  id: const Uuid().v1(),
   expId: "4",
   time: data2,
+  xValue: 0,
   yValue: 15.6,
 );
 
-SingleValueModel dado3 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado3 = ValueModel(
+  id: const Uuid().v1(),
   expId: "4",
   time: data3,
+  xValue: 0,
   yValue: 20.4,
 );
 //////////////////////////////////////////////////////////////////////////////
@@ -59,24 +61,24 @@ ExpModel exp2 = ExpModel(
   createdOn: data3,
 );
 
-DualValueModel dado4 = DualValueModel(
-  id: Uuid().v1(),
+ValueModel dado4 = ValueModel(
+  id: const Uuid().v1(),
   expId: "5",
   time: data1,
   yValue: 10.9,
   xValue: 1.1,
 );
 
-DualValueModel dado5 = DualValueModel(
-  id: Uuid().v1(),
+ValueModel dado5 = ValueModel(
+  id: const Uuid().v1(),
   expId: "5",
   time: data2,
   yValue: 15.6,
   xValue: 4.7,
 );
 
-DualValueModel dado6 = DualValueModel(
-  id: Uuid().v1(),
+ValueModel dado6 = ValueModel(
+  id: const Uuid().v1(),
   expId: "5",
   time: data3,
   yValue: 20.4,
@@ -92,24 +94,27 @@ ExpModel exp3 = ExpModel(
   createdOn: data5,
 );
 
-SingleValueModel dado7 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado7 = ValueModel(
+  id: const Uuid().v1(),
   expId: "6",
   time: data1,
+  xValue: 0,
   yValue: 1.9,
 );
 
-SingleValueModel dado8 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado8 = ValueModel(
+  id: const Uuid().v1(),
   expId: "6",
   time: data2,
+  xValue: 0,
   yValue: 15.6,
 );
 
-SingleValueModel dado9 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado9 = ValueModel(
+  id: const Uuid().v1(),
   expId: "6",
   time: data3,
+  xValue: 0,
   yValue: 27.4,
 );
 
@@ -132,24 +137,27 @@ ExpModel exp4 = ExpModel(
   createdOn: data3,
 );
 
-SingleValueModel dado10 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado10 = ValueModel(
+  id: const Uuid().v1(),
   expId: "7",
   time: data1,
+  xValue: 0,
   yValue: 19.9,
 );
 
-SingleValueModel dado11 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado11 = ValueModel(
+  id: const Uuid().v1(),
   expId: "7",
   time: data2,
+  xValue: 0,
   yValue: 65.6,
 );
 
-SingleValueModel dado12 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado12 = ValueModel(
+  id: const Uuid().v1(),
   expId: "7",
   time: data3,
+  xValue: 0,
   yValue: 120.4,
 );
 
@@ -181,24 +189,27 @@ ExpModel exp6 = ExpModel(
   createdOn: data4,
 );
 
-SingleValueModel dado13 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado13 = ValueModel(
+  id: const Uuid().v1(),
   expId: "9",
   time: data1,
+  xValue: 0,
   yValue: 0.9,
 );
 
-SingleValueModel dado14 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado14 = ValueModel(
+  id: const Uuid().v1(),
   expId: "9",
   time: data2,
+  xValue: 0,
   yValue: 14.6,
 );
 
-SingleValueModel dado15 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado15 = ValueModel(
+  id: const Uuid().v1(),
   expId: "9",
   time: data3,
+  xValue: 0,
   yValue: 29.4,
 );
 
@@ -211,24 +222,27 @@ ExpModel exp7 = ExpModel(
   createdOn: data5,
 );
 
-SingleValueModel dado16 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado16 = ValueModel(
+  id: const Uuid().v1(),
   expId: "10",
   time: data1,
+  xValue: 0,
   yValue: 101.9,
 );
 
-SingleValueModel dado17 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado17 = ValueModel(
+  id: const Uuid().v1(),
   expId: "10",
   time: data2,
+  xValue: 0,
   yValue: 151.6,
 );
 
-SingleValueModel dado18 = SingleValueModel(
-  id: Uuid().v1(),
+ValueModel dado18 = ValueModel(
+  id: const Uuid().v1(),
   expId: "10",
   time: data3,
+  xValue: 0,
   yValue: 201.4,
 );
 
@@ -245,8 +259,8 @@ ReaderModel projeto4 = ReaderModel(
 
 List<ReaderModel> projetos = [projeto1, projeto2, projeto3, projeto4];
 List<ExpModel> exps = [exp1, exp2, exp3, exp4, exp5, exp6, exp7];
-List<DualValueModel> dualValuesTeste = [dado4, dado5, dado6];
-List<SingleValueModel> singleValuesTeste = [
+List<ValueModel> dualValuesTeste = [dado4, dado5, dado6];
+List<ValueModel> valuesTeste = [
   dado1,
   dado2,
   dado3,

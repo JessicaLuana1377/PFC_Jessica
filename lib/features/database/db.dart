@@ -25,8 +25,7 @@ class DB {
   _onCreate(db, version) async {
     await db.execute(_projects);
     await db.execute(_experiments);
-    await db.execute(_singleData);
-    await db.execute(_dualData);
+    await db.execute(_data);
     await db.execute(_stringData);
     await db.execute(_calibrationData);
   }
@@ -54,17 +53,8 @@ class DB {
     );
   ''';
 
-  String get _singleData => '''
-  CREATE TABLE singleData (
-    id TEXT PRIMARY KEY,
-    expId TEXT,
-    time TEXT,
-    yValue TEXT
-    );
-  ''';
-
-  String get _dualData => '''
-  CREATE TABLE dualData (
+  String get _data => '''
+  CREATE TABLE data (
     id TEXT PRIMARY KEY,
     expId TEXT,
     time TEXT,

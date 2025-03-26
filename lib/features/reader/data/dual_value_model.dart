@@ -1,6 +1,6 @@
 import 'package:pfc_app/features/reader/domain/data_value_entity.dart';
 
-class DualValueModel implements DataValueEntity {
+class ValueModel implements DataValueEntity {
   @override
   final String id;
   @override
@@ -11,7 +11,7 @@ class DualValueModel implements DataValueEntity {
   @override
   final double yValue;
 
-  DualValueModel({
+  ValueModel({
     required this.id,
     required this.expId,
     required this.time,
@@ -19,8 +19,8 @@ class DualValueModel implements DataValueEntity {
     required this.yValue,
   });
 
-  factory DualValueModel.fromMap(Map<String, dynamic> map) {
-    return DualValueModel(
+  factory ValueModel.fromMap(Map<String, dynamic> map) {
+    return ValueModel(
       id: map['id'],
       expId: map['expId'],
       time: DateTime.parse(map['time']),

@@ -68,28 +68,12 @@ class DBManipulator extends ChangeNotifier {
     return null;
   }
 
-  Future<List<Map<String, dynamic>>?> getSingleData(String expId) async {
-    log("getSingleData expId = $expId", name: "db_manipulator");
-    db = await DB.instance.database;
-
-    List<Map<String, dynamic>> result = await db.query(
-      singleDataTable,
-      where: '$expIdCol = ?',
-      whereArgs: [expId],
-    );
-
-    if (result.isNotEmpty) {
-      return result;
-    }
-    return null;
-  }
-
-  Future<List<Map<String, dynamic>>?> getDualData(String expId) async {
+  Future<List<Map<String, dynamic>>?> getData(String expId) async {
     log("getDualData", name: "db_manipulator");
     db = await DB.instance.database;
 
     List<Map<String, dynamic>> result = await db.query(
-      dualDataTable,
+      dataTable,
       where: '$expIdCol = ?',
       whereArgs: [expId],
     );

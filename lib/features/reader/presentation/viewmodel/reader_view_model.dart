@@ -5,8 +5,8 @@ import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/custom_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
+import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
-import 'package:pfc_app/features/reader/data/single_value_model.dart';
 
 class ReaderViewModel extends ChangeNotifier {
   final CustomCartesianChart chart;
@@ -34,11 +34,10 @@ class ReaderViewModel extends ChangeNotifier {
   final List<String> calibrationOptions = [];
 
   Future<void> fetchDataFromDatabase() async {
-    final List<Map<String, dynamic>>? maps = await _db.getSingleData(me.id);
+    final List<Map<String, dynamic>>? maps = await _db.getData(me.id);
     if (maps == null) return;
 
-    List<SingleValueModel> data =
-        maps.map((map) => SingleValueModel.fromMap(map)).toList();
+    List<ValueModel> data = maps.map((map) => ValueModel.fromMap(map)).toList();
 
     for (int i = 0; i < data.length; i++) {
       chart.addPoint(data[i]);

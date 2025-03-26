@@ -1,8 +1,7 @@
 // strings das tabelas SQL -- titulos
 const String projectsTable = "projects";
 const String expTable = "experiments";
-const String singleDataTable = "singleData";
-const String dualDataTable = "dualData";
+const String dataTable = "data";
 const String stringDataTable = "stringData";
 const String calibrationDataTable = "calibrationData";
 
@@ -20,7 +19,7 @@ const String yValueCol = "yValue";
 const String xUnitCol = "xUnit";
 const String yUnitCol = "yUnit";
 const String xLabelCol = "xLavel";
-const String yLabelCol = "yLaber";
+const String yLabelCol = "yLabel";
 const String titleCol = "title";
 const String gainCol = "gain";
 const String biasCol = "bias";

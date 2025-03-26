@@ -154,11 +154,11 @@ class HomePageViewModel extends ChangeNotifier {
       await _db.insertData(expTable, exps[i].toMap());
     }
     log("addAll");
-    for (int i = 0; i < singleValuesTeste.length; i++) {
-      await _db.insertData(singleDataTable, singleValuesTeste[i].toMap());
+    for (int i = 0; i < valuesTeste.length; i++) {
+      await _db.insertData(dataTable, valuesTeste[i].toMap());
     }
     for (int i = 0; i < dualValuesTeste.length; i++) {
-      await _db.insertData(dualDataTable, dualValuesTeste[i].toMap());
+      await _db.insertData(dataTable, dualValuesTeste[i].toMap());
     }
   }
 
