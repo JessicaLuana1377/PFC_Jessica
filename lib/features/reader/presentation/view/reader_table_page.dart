@@ -44,7 +44,12 @@ class _ReaderTablePageState extends State<ReaderTablePage> {
                 ),
               ),
               const SizedBox(height: 15),
-              ElevatedButton(onPressed: () {}, child: const Text("Baixar CSV")),
+              ElevatedButton(
+                onPressed: () {
+                  viewModel.shareFile();
+                },
+                child: const Text("Baixar CSV"),
+              ),
             ],
           ),
         ),

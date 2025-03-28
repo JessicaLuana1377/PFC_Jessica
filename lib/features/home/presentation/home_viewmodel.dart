@@ -91,7 +91,7 @@ class HomePageViewModel extends ChangeNotifier {
   void localRemove(ProjectsEntity item) {
     localProjectList.remove(item);
     notifyListeners();
-    _db.removeData(projectsTable, item.id);
+    _db.removeProject(item.id);
     // TODO: adicionar caso nenhum exista
   }
 

@@ -6,12 +6,12 @@ import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/ble/presentation/viewmodel/scan_page_model_view.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
-import 'package:pfc_app/features/charts/custom_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_hp_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
+import 'package:pfc_app/features/share/share.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:pfc_app/core/utils/show_pop_up.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
@@ -21,6 +21,8 @@ import 'package:uuid/uuid.dart';
 final getIt = GetIt.instance;
 
 void setup() {
+  getIt.registerSingleton<ShareService>(ShareService());
+
   getIt.registerSingleton<PopUp>(PopUp());
   getIt.registerSingleton<NavigatorService>(NavigatorService());
 
@@ -31,16 +33,15 @@ void setup() {
   );
 
   getIt.registerFactory<Calibration>(() => Calibration());
-  getIt.registerFactory<CustomCartesianChart>(() => CustomCartesianChart());
   getIt.registerFactory<CalibrationCartesianChart>(
     () => CalibrationCartesianChart(getIt()),
   );
 
   getIt.registerFactory<CalibrationViewModel>(
-    () => CalibrationViewModel(getIt(), getIt(), getIt()),
+    () => CalibrationViewModel(getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<ReaderViewModel>(
-    () => ReaderViewModel(getIt(), getIt()),
+    () => ReaderViewModel(getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<ReaderHPViewModel>(
     () => ReaderHPViewModel(getIt(), getIt()),

@@ -23,7 +23,9 @@ dependencies:
   scidart: ^0.0.1
   flutter_reactive_ble: ^5.3.1
   share_plus: ^10.1.4
+  path_provider:
   permission_handler:
+
 
   cupertino_icons: ^1.0.8
 

@@ -130,11 +130,72 @@ class DBManipulator extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> removeData(String table, String id) async {
-    log("removeData", name: "db_manipulator");
+  Future<void> removeData(String id) async {
     db = await DB.instance.database;
 
-    await db.delete(table, where: "$idCol = ?", whereArgs: [id]);
+    await db.delete(dataTable, where: '$idCol = ?', whereArgs: [id]);
+
+    notifyListeners();
+  }
+
+  Future<void> removeProject(String id) async {
+    db = await DB.instance.database;
+    // Passo 1: Buscar os experimentos associados ao projeto
+    final experiments = await db.query(
+      expTable,
+      columns: ['id'],
+      where: '$projectIdCol = ?',
+      whereArgs: [id],
+    );
+
+    // Passo 2: Excluir os dados de cada experimento
+    for (var experiment in experiments) {
+      String experimentId = experiment['id'] as String;
+
+      // Excluir os dados associados ao experimento
+      await db.delete(
+        dataTable,
+        where: '$expIdCol = ?',
+        whereArgs: [experimentId],
+      );
+
+      // Excluir as labels associadas ao experimento
+      await db.delete(
+        stringDataTable,
+        where: '$idCol = ?',
+        whereArgs: [experimentId],
+      );
+
+      // Excluir as calibrações associadas ao experimento
+      await db.delete(
+        calibrationDataTable,
+        where: '$idCol = ?',
+        whereArgs: [experimentId],
+      );
+    }
+
+    // Passo 3: Excluir os experimentos associados ao projeto
+    await db.delete(expTable, where: '$projectIdCol = ?', whereArgs: [id]);
+
+    // Passo 4: Excluir o projeto
+    await db.delete(projectsTable, where: '$idCol = ?', whereArgs: [id]);
+
+    notifyListeners();
+  }
+
+  Future<void> removeExperiment(String id) async {
+    db = await DB.instance.database;
+    // Excluir os dados associados ao experimento
+    await db.delete(dataTable, where: '$expIdCol = ?', whereArgs: [id]);
+
+    // Excluir as labels associadas ao experimento
+    await db.delete(stringDataTable, where: '$idCol = ?', whereArgs: [id]);
+
+    // Excluir as calibrações associadas ao experimento
+    await db.delete(calibrationDataTable, where: '$idCol = ?', whereArgs: [id]);
+
+    // Excluir o experimento
+    await db.delete(expTable, where: '$idCol = ?', whereArgs: [id]);
 
     notifyListeners();
   }
@@ -145,5 +206,62 @@ class DBManipulator extends ChangeNotifier {
       map,
       conflictAlgorithm: ConflictAlgorithm.replace, // Atualiza se já existir
     );
+  }
+  ////////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+
+  Future<List<Map<String, dynamic>>?> getAllExperiments() async {
+    log("getProjects", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    // Consulta todos os registros da tabela 'projects'
+    List<Map<String, dynamic>> result = await db.query(expTable);
+
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> getAllString() async {
+    log("getProjects", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    // Consulta todos os registros da tabela 'projects'
+    List<Map<String, dynamic>> result = await db.query(stringDataTable);
+
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> getAllCalibration() async {
+    log("getProjects", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    // Consulta todos os registros da tabela 'projects'
+    List<Map<String, dynamic>> result = await db.query(calibrationDataTable);
+
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> getAllData() async {
+    log("getProjects", name: "db_manipulator");
+    db = await DB.instance.database;
+
+    // Consulta todos os registros da tabela 'projects'
+    List<Map<String, dynamic>> result = await db.query(dataTable);
+
+    if (result.isNotEmpty) {
+      return result;
+    }
+    return null;
   }
 }

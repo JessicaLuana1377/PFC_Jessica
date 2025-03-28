@@ -44,7 +44,6 @@ class ReaderHPViewModel extends ChangeNotifier {
   List<ExpModel> experiments = [];
   ReaderModel get project => me;
 
-  // void connectBluetooth() {}
   Future<void> fetchDataFromDatabase() async {
     final List<Map<String, dynamic>>? maps = await _db.getExperimentOfProject(
       me.id,
@@ -60,7 +59,7 @@ class ReaderHPViewModel extends ChangeNotifier {
   // void removeDataFromCloud() {}
 
   Future<void> removeExpFromDatabase(ExpModel exp) async {
-    await _db.removeData(expTable, exp.id);
+    await _db.removeExperiment(exp.id);
   }
 
   void goTo(BuildContext context, ExpModel exp) {

@@ -9,7 +9,7 @@ class Calibration extends ChangeNotifier {
   final List<double> _movingAverage = [];
   double oldValue = 0;
 
-  List<String> types = [linearCal, dynamicCal, polyCal, movingAverageCal];
+  List<String> types = [linearCal, dynamicCal, interCal, movingAverageCal];
   String type = "Linear";
 
   CalibrationParameters parameters = CalibrationParameters();
@@ -78,8 +78,8 @@ class Calibration extends ChangeNotifier {
         return applyingLinearRegression(value);
       case "Dinâmica":
         return applyingDynamic(value, ta);
-      case "Polinomial":
-        return applyingPolynomial(value);
+      case "Interpolação":
+        return applyingInterpolation(value);
       case "Média Movel":
         return applyingMovingAverage(value);
       default:
@@ -92,15 +92,15 @@ class Calibration extends ChangeNotifier {
     return value * parameters.gain + parameters.bias;
   }
 
-  double applyingPolynomial(double value) {
+  double applyingInterpolation(double value) {
     if (_measuredPoints.isEmpty) return value;
 
     for (int i = 0; i < _measuredPoints.length - 1; i++) {
-      if (value >= _measuredPoints[i] && value <= _measuredPoints[i]) {
+      if (value >= _measuredPoints[i] && value <= _measuredPoints[i + 1]) {
         double x1 = _measuredPoints[i];
         double y1 = _standardPoints[i];
         double x2 = _measuredPoints[i + 1];
-        double y2 = _standardPoints[i + 2];
+        double y2 = _standardPoints[i + 1];
 
         return y1 + ((y2 - y1) / (x2 - x1)) * (value - x1);
       }
@@ -134,8 +134,8 @@ class Calibration extends ChangeNotifier {
         _measuredPoints.length,
       );
       var x =
-          _measuredPoints + List.generate(_measuredPoints.length, (_) => 1.0);
-      var X = Array2d.fromVector(Array(x), _measuredPoints.length);
+          _standardPoints + List.generate(_standardPoints.length, (_) => 1.0);
+      var X = Array2d.fromVector(Array(x), _standardPoints.length);
 
       var g = matrixDot(matrixInverse(X), y);
 

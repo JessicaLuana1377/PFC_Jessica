@@ -2,14 +2,14 @@ import 'package:pfc_app/features/reader/domain/data_value_entity.dart';
 
 class ValueModel implements DataValueEntity {
   @override
-  final String id;
+  String id;
   @override
-  final String expId;
+  String expId;
   @override
-  final DateTime time;
-  final double xValue;
+  DateTime time;
+  double xValue;
   @override
-  final double yValue;
+  double yValue;
 
   ValueModel({
     required this.id,

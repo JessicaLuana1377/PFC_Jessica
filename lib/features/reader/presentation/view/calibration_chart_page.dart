@@ -86,7 +86,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                         children: [
                           const Text("Tipo de Calibração:"),
                           dropdownField(
-                            viewModel.chart.calibration.types,
+                            viewModel.chart.calibration.types.take(3).toList(),
                             viewModel.receivingSelectedCalibration,
                             viewModel.getCalibrationTypeIndex(),
                           ),
@@ -115,7 +115,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                                 ),
                               )
                               : Text(
-                                "${viewModel.readValeu}",
+                                "${viewModel.readValue}",
                                 style: const TextStyle(color: Colors.red),
                               ),
                           if (viewModel.type != dynamicCal) ...[
@@ -154,9 +154,9 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                           if (viewModel.type != dynamicCal) ...[
                             ElevatedButton(
                               onPressed: () {
-                                if (!(viewModel.xController.text.isEmpty ||
-                                    (viewModel.yController.text.isEmpty &&
-                                        viewModel.isManual))) {
+                                if (viewModel.xController.text.isNotEmpty &&
+                                    (viewModel.yController.text.isNotEmpty ||
+                                        !viewModel.isManual)) {
                                   viewModel.addData();
                                 }
                               },
@@ -314,15 +314,6 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
             ],
           ),
         ],
-      );
-    } else if (type == movingAverageCal) {
-      return const Center(
-        child: Text(
-          movingAverageWarning,
-          style: TextStyle(color: Colors.red),
-          softWrap: true,
-          textAlign: TextAlign.center,
-        ),
       );
     }
     return const SizedBox();

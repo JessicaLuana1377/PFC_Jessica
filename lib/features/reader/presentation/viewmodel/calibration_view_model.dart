@@ -12,6 +12,7 @@ import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
+import 'package:pfc_app/features/share/share.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:uuid/uuid.dart';
 
@@ -20,16 +21,17 @@ class CalibrationViewModel extends ChangeNotifier {
   final DBManipulator _db;
   final NavigatorService navigator;
   late ExpModel me;
+  final ShareService share;
   final BleHandler bleHandler = GetIt.I<BleHandler>();
 
-  CalibrationViewModel(this.chart, this._db, this.navigator) {
+  CalibrationViewModel(this.chart, this._db, this.navigator, this.share) {
     xController.text = "0";
     yController.text = "0";
   }
 
   bool isManual = true;
   bool showEditingFields = false;
-  double readValeu = 0;
+  double readValue = 0;
   TextEditingController xController = TextEditingController();
   TextEditingController yController = TextEditingController();
   TextEditingController taController = TextEditingController();
@@ -42,6 +44,11 @@ class CalibrationViewModel extends ChangeNotifier {
 
   double get ta => chart.ta;
   String get type => chart.calibration.type;
+
+  void shareFile() {
+    List<ValueModel> data = chart.chartData;
+    share.shareFile(data, me);
+  }
 
   @override
   void dispose() {
@@ -68,7 +75,7 @@ class CalibrationViewModel extends ChangeNotifier {
       titleCol: title,
       xLabelCol: xLabel,
       yLabelCol: yLabel,
-      expIdCol: me.id,
+      idCol: me.id,
     };
 
     chart.title = title;
@@ -154,7 +161,7 @@ class CalibrationViewModel extends ChangeNotifier {
         expId: me.id,
         time: DateTime.now(),
         xValue: DateTime.now().millisecondsSinceEpoch.toDouble(),
-        yValue: readValeu,
+        yValue: readValue,
       );
     } else {
       temp = ValueModel(
@@ -162,12 +169,19 @@ class CalibrationViewModel extends ChangeNotifier {
         expId: me.id,
         time: DateTime.now(),
         xValue: double.parse(xController.text),
-        yValue: isManual ? readValeu : double.parse(yController.text),
+        yValue: isManual ? double.parse(yController.text) : readValue,
       );
     }
 
     _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp);
+    notifyListeners();
+  }
+
+  void removeData(ValueModel item) {
+    _db.removeData(item.id);
+    chart.removePoint(item);
+    notifyListeners();
   }
 
   Widget makeTable() {
@@ -177,8 +191,8 @@ class CalibrationViewModel extends ChangeNotifier {
     return DataTable(
       columns: [
         const DataColumn(label: Text("Horário")),
-        DataColumn(label: Text("X (${me.xUnit})")),
-        DataColumn(label: Text("Y(${me.yUnit})")),
+        DataColumn(label: Text("X - Padrão (${me.xUnit})")),
+        DataColumn(label: Text("Y - Sensor (${me.yUnit})")),
         const DataColumn(label: Text("Excluir")),
       ],
       rows:
@@ -192,7 +206,7 @@ class CalibrationViewModel extends ChangeNotifier {
                   IconButton(
                     icon: const Icon(Icons.delete),
                     onPressed: () {
-                      _db.removeData(dataTable, item.id);
+                      removeData(item);
                     },
                   ),
                 ),
@@ -239,7 +253,7 @@ class CalibrationViewModel extends ChangeNotifier {
         );
         if (result is Success) {
           String? value = result.getOrNull();
-          readValeu = double.parse(value ?? "0");
+          readValue = double.parse(value ?? "0");
           if (chart.calibration.type == dynamicCal) {
             addData();
           }
@@ -259,9 +273,13 @@ class CalibrationViewModel extends ChangeNotifier {
   }
 
   void changeTA() {
-    stopReading();
-    chart.ta = double.parse(taController.text);
-    startReading();
+    if (bleHandler.isReading) {
+      stopReading();
+      chart.ta = double.parse(taController.text);
+      startReading();
+    } else {
+      chart.ta = double.parse(taController.text);
+    }
     taController.clear();
   }
 }

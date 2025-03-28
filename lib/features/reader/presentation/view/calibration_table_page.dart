@@ -43,7 +43,12 @@ class _CalibrationTablePageState extends State<CalibrationTablePage> {
                 ),
               ),
               const SizedBox(height: 15),
-              ElevatedButton(onPressed: () {}, child: const Text("Compartilhar CSV")),
+              ElevatedButton(
+                onPressed: () {
+                  viewModel.shareFile();
+                },
+                child: const Text("Compartilhar CSV"),
+              ),
             ],
           ),
         ),

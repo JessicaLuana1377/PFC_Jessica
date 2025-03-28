@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:pfc_app/data_view_widget.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 
@@ -34,12 +35,28 @@ class _HomePageState extends State<HomePage> {
           ),
           child: Column(
             children: [
-              ElevatedButton(
-                //TODO: remover
-                onPressed: () {
-                  viewModel.addAll();
-                },
-                child: const Text("Adicionar tudo"),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton(
+                    //TODO: remover
+                    onPressed: () {
+                      viewModel.addAll();
+                    },
+                    child: const Text("Adicionar tudo"),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const DataViewWidget(),
+                        ),
+                      );
+                    },
+                    child: const Text('Ver Dados do Banco'),
+                  ),
+                ],
               ),
               AnimatedBuilder(
                 animation: viewModel,

@@ -6,4 +6,6 @@ const msgSureDeleteAccount = "Tem certeza que deseja excluir a conta?";
 const msgReAutentication = "Para apagar a conta é necessário refazer o login.";
 const msgWarning = "Aviso";
 const msgConfirmation = "Confirmação";
+const msgNoCalibrationEquationInExp =
+    "Este experimento não possui nenhum dado salvo";
 const titleError = "Erro";

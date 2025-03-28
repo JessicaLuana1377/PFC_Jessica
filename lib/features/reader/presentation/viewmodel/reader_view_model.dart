@@ -1,30 +1,49 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:pfc_app/core/settings/constants/ble_constants.dart';
 import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
+import 'package:pfc_app/core/utils/result.dart';
+import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
-import 'package:pfc_app/features/charts/custom_cartesian_chart.dart';
+import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
+import 'package:pfc_app/features/share/share.dart';
+import 'package:pfc_app/navigation/navigator_service.dart';
+import 'package:uuid/uuid.dart';
 
 class ReaderViewModel extends ChangeNotifier {
-  final CustomCartesianChart chart;
+  final CalibrationCartesianChart chart;
   final DBManipulator _db;
-  late ExpModel me; // TODO: fazer deste um value notifier
+  final NavigatorService navigator;
+  late ExpModel me;
+  final ShareService share;
+  final BleHandler bleHandler = GetIt.I<BleHandler>();
+  // TODO se possivel, trocar para elemento do construtor
 
-  ReaderViewModel(this.chart, this._db);
+  ReaderViewModel(this.chart, this._db, this.navigator, this.share);
 
+  bool isManual = true;
   bool addCalibration = false;
   bool showEditingFields = false;
   bool calibrationSelected = false;
   bool calibrarionSelectedIsExp = false;
-  TextEditingController aController = TextEditingController();
-  TextEditingController bController = TextEditingController();
+  bool noCalibrationEquationInExp = false;
+  double readValue = 0;
   TextEditingController xController = TextEditingController();
   TextEditingController yController = TextEditingController();
   TextEditingController taController = TextEditingController();
-  TextEditingController titleController = TextEditingController();
+
+  final String _serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+  final String _characteristicUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+  late Timer readingPeriod;
 
   Calibration calibrationClass = Calibration();
 
@@ -33,15 +52,42 @@ class ReaderViewModel extends ChangeNotifier {
   final List<ExpModel> existingCalibrations = [];
   final List<String> calibrationOptions = [];
 
+  double get ta => chart.ta;
+
+  void shareFile() {
+    List<ValueModel> data = chart.chartData;
+    share.shareFile(data, me);
+  }
+
   Future<void> fetchDataFromDatabase() async {
-    final List<Map<String, dynamic>>? maps = await _db.getData(me.id);
-    if (maps == null) return;
+    final List<Map<String, dynamic>>? data = await _db.getData(me.id);
+    final Map<String, dynamic>? strings = await _db.getStringData(me.id);
+    final Map<String, dynamic>? calibration = await _db.getCalibrationData(
+      me.id,
+    );
 
-    List<ValueModel> data = maps.map((map) => ValueModel.fromMap(map)).toList();
-
-    for (int i = 0; i < data.length; i++) {
-      chart.addPoint(data[i]);
+    if (strings != null) {
+      chart.title = strings[titleCol];
+      chart.xlabel = strings[xLabelCol];
+      chart.ylabel = strings[yLabelCol];
     }
+
+    if (calibration != null) {
+      chart.calibration.type = calibration[typeCol];
+      chart.calibration.parameters.completeUpdate(
+        double.parse(calibration[gainCol]),
+        double.parse(calibration[biasCol]),
+        double.parse(calibration[tauCol]),
+        int.parse(calibration[windowLengthCol]),
+      );
+    }
+
+    if (data != null) {
+      List<ValueModel> dataConverted =
+          data.map((map) => ValueModel.fromMap(map)).toList();
+      chart.update(dataConverted);
+    }
+
     notifyListeners();
   }
 
@@ -65,8 +111,30 @@ class ReaderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveNames() {
-    //TODO: escrever os dados de xlabel, ylabel e title no sql
+  void updateNames(
+    String title,
+    String xLabel,
+    String yLabel,
+    String xUnit,
+    String yUnit,
+  ) {
+    me.xUnit = xUnit;
+    me.yUnit = yUnit;
+
+    Map<String, String> temp = {
+      titleCol: title,
+      xLabelCol: xLabel,
+      yLabelCol: yLabel,
+      idCol: me.id,
+    };
+
+    chart.title = title;
+    chart.xlabel = xLabel;
+    chart.ylabel = yLabel;
+
+    notifyListeners();
+    _db.updateData(expTable, me.toMap());
+    _db.updateData(stringDataTable, temp);
   }
 
   void newParameters(CalibrationParameters parameters) {
@@ -76,6 +144,18 @@ class ReaderViewModel extends ChangeNotifier {
       parameters.tau,
       parameters.windowLength,
     );
+
+    Map<String, String> temp = {
+      idCol: me.calibrationId,
+      typeCol: chart.calibration.type,
+      gainCol: chart.calibration.parameters.gain.toString(),
+      biasCol: chart.calibration.parameters.bias.toString(),
+      tauCol: chart.calibration.parameters.tau.toString(),
+      windowLengthCol: chart.calibration.parameters.windowLength.toString(),
+    };
+
+    _db.updateData(calibrationDataTable, temp);
+
     notifyListeners();
   }
 
@@ -92,7 +172,8 @@ class ReaderViewModel extends ChangeNotifier {
       Map<String, dynamic>? data = await _db.getCalibrationData(
         existingCalibrations[value].id,
       );
-      // TODO: se for null
+      me.calibrationId = existingCalibrations[value].id;
+
       if (data != null) {
         calibrationClass.parameters.completeUpdate(
           data[gainCol],
@@ -100,14 +181,44 @@ class ReaderViewModel extends ChangeNotifier {
           data[tauCol],
           data[windowLengthCol],
         );
+        doCalibration();
+      } else {
+        if (calibrationClass.type != interCal) {
+          noCalibrationEquationInExp = true;
+        } else {
+          doCalibration();
+        }
       }
 
       calibrarionSelectedIsExp = true;
     } else {
       List<String> options = [movingAverageCal, linearCal, dynamicCal];
       calibrationClass.type = options[value - n];
+      me.calibrationId = me.id;
     }
     notifyListeners();
+  }
+
+  Future<void> doCalibration() async {
+    if (calibrationClass.type == interCal) {
+      final List<Map<String, dynamic>>? maps = await _db.getData(me.id);
+      if (maps == null) return;
+
+      List<ValueModel> data =
+          maps.map((map) => ValueModel.fromMap(map)).toList();
+
+      for (int i = 0; i < data.length; i++) {
+        chart.addPoint(data[i]);
+      }
+    }
+    bool isMA = chart.calibration.type == movingAverageCal;
+    List<ValueModel> data = chart.chartData;
+    chart.clear();
+    for (int i = 0; i < data.length; i++) {
+      data[i].xValue = chart.calibration.applying(data[i].yValue, ta: chart.ta);
+      chart.addPoint(data[i], addInCalibration: isMA);
+      _db.updateData(dataTable, data[i].toMap());
+    }
   }
 
   Widget makeTable() {
@@ -115,19 +226,26 @@ class ReaderViewModel extends ChangeNotifier {
       return const Center(child: Text("Nenhum dado."));
     }
     return DataTable(
-      columns: const [
-        DataColumn(label: Text("Horário")),
-        DataColumn(label: Text("Valor")),
-        DataColumn(label: Text("Excluir")),
+      columns: [
+        const DataColumn(label: Text("Horário")),
+        DataColumn(label: Text("Valor calibrado(${me.xUnit})")),
+        DataColumn(label: Text("Valor medido(${me.yUnit})")),
+        const DataColumn(label: Text("Excluir")),
       ],
       rows:
           chart.chartData.map((item) {
             return DataRow(
               cells: [
                 DataCell(Text(item.time.toString())),
+                DataCell(Text(item.xValue.toString())),
                 DataCell(Text(item.yValue.toString())),
                 DataCell(
-                  IconButton(icon: const Icon(Icons.delete), onPressed: () {}),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      removeData(item);
+                    },
+                  ),
                 ),
               ],
             );
@@ -135,169 +253,102 @@ class ReaderViewModel extends ChangeNotifier {
     );
   }
 
-  //
-  // Widget makeOptionalCalibrationFields() {
-  //   bool someoneIsEmpty = false;
-  //   bool isMovingAverage = calibrationClass.type == movingAverageCal;
-  //   String first = "";
-  //   String second = "";
-  //   TextEditingController fController = TextEditingController();
-  //   TextEditingController sController = TextEditingController();
-  //   switch (calibrationClass.type) {
-  //     case linearCal:
-  //       first = "a";
-  //       second = "b";
-  //       break;
-  //     case dynamicCal:
-  //       first = "K";
-  //       second = "tau";
-  //       break;
-  //     case movingAverageCal:
-  //       first = "Largura";
-  //       break;
-  //     default:
-  //       break;
-  //   }
-  //   return StatefulBuilder(
-  //     builder: (context, setState) {
-  //       return Column(
-  //         children: [
-  //           if (someoneIsEmpty)
-  //             const Text(
-  //               "Preencha todos os campos",
-  //               style: TextStyle(color: Colors.red),
-  //             ),
-  //           Row(
-  //             mainAxisAlignment: MainAxisAlignment.center,
-  //             children: [
-  //               const Text("Parametros: "),
-  //               const SizedBox(width: 15),
-  //               SizedBox(
-  //                 width: isMovingAverage ? 100 : 80,
-  //                 child: styledTextField(
-  //                   first,
-  //                   fController,
-  //                   false,
-  //                   keyboardType: const TextInputType.numberWithOptions(
-  //                     decimal: true,
-  //                   ),
-  //                 ),
-  //               ),
-  //               const SizedBox(width: 15),
-  //               if (!isMovingAverage)
-  //                 SizedBox(
-  //                   width: 80,
-  //                   child: styledTextField(
-  //                     second,
-  //                     sController,
-  //                     false,
-  //                     keyboardType: const TextInputType.numberWithOptions(
-  //                       decimal: true,
-  //                     ),
-  //                   ),
-  //                 ),
-  //               const SizedBox(width: 15),
-  //               ElevatedButton(
-  //                 onPressed: () {
-  //                   if (isMovingAverage) {
-  //                     sController.text = "0";
-  //                   }
-  //                   if (fController.text.isEmpty ||
-  //                       (sController.text.isEmpty)) {
-  //                     setState(() {
-  //                       someoneIsEmpty = true;
-  //                     });
-  //                   } else {
-  //                     setState(() {
-  //                       someoneIsEmpty = false;
-  //                     });
-  //                     calibrationClass.addParameters(
-  //                       gain: double.parse(fController.text),
-  //                       bias: double.parse(sController.text),
-  //                       tau: double.parse(sController.text),
-  //                       windowLength: int.parse(fController.text),
-  //                     );
-  //                     fController.clear();
-  //                     sController.clear();
-  //                     notifyListeners();
-  //                   }
-  //                 },
-  //                 child: const Text("Aplicar"),
-  //               ),
-  //             ],
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  // }
-  //
-  // Widget makeCalibrationEquation() {
-  //   String type = calibrationClass.type;
-  //   TextEditingController controller = TextEditingController();
-  //   return Column(
-  //     children: [
-  //       Text("Tipo: $type"),
-  //       const SizedBox(height: 15),
-  //       if (type == linearCal)
-  //         Text(
-  //           "Equação: y = ${calibrationClass.gainP}x + ${calibrationClass.biasP}",
-  //         ),
-  //       if (type == dynamicCal)
-  //         Row(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             const Text("Equação: G(s) = "),
-  //             SizedBox(
-  //               width: 80,
-  //               child: dynamicEquation(
-  //                 calibrationClass.gainP.toString(),
-  //                 calibrationClass.tauP.toString(),
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       if (type == movingAverageCal)
-  //         Column(
-  //           children: [
-  //             Text("Janela deslizante: ${calibrationClass.windowLengthP}"),
-  //           ],
-  //         ),
-  //     ],
-  //   );
-  // }
-  //
-  // Widget dynamicEquation(String gain, String tau) {
-  //   return RichText(
-  //     text: TextSpan(
-  //       style: const TextStyle(color: Colors.black, fontSize: 18),
-  //       children: [
-  //         WidgetSpan(
-  //           child: FractionallySizedBox(
-  //             widthFactor: 1.0,
-  //             child: Column(
-  //               children: [
-  //                 Text(
-  //                   gain,
-  //                   style: const TextStyle(fontWeight: FontWeight.bold),
-  //                 ),
-  //                 const Divider(thickness: 1, color: Colors.black, height: 2),
-  //                 Row(
-  //                   mainAxisSize: MainAxisSize.min,
-  //                   children: [
-  //                     Text(
-  //                       tau,
-  //                       style: const TextStyle(fontStyle: FontStyle.italic),
-  //                     ),
-  //                     const Text("s + 1"),
-  //                   ],
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
+  void goTo(String route) {
+    navigator.navigateToPushNamed(route);
+  }
+
+  void addData() {
+    ValueModel temp;
+    double value = isManual ? double.parse(yController.text) : readValue;
+
+    if (calibrationSelected) {
+      temp = ValueModel(
+        id: const Uuid().v1(),
+        expId: me.id,
+        time: DateTime.now(),
+        xValue: chart.calibration.applying(readValue, ta: chart.ta),
+        yValue: value,
+      );
+    } else {
+      temp = ValueModel(
+        id: const Uuid().v1(),
+        expId: me.id,
+        time: DateTime.now(),
+        xValue: 0,
+        yValue: value,
+      );
+    }
+
+    _db.insertData(dataTable, temp.toMap());
+    chart.addPoint(temp);
+    notifyListeners();
+  }
+
+  void removeData(ValueModel item) {
+    _db.removeData(item.id);
+    chart.removePoint(item);
+    notifyListeners();
+  }
+  // bleHandler things
+
+  String get deviceConnected =>
+      bleHandler.deviceConnected?.id ?? "No device connected";
+  bool get isReading => bleHandler.isReading;
+
+  String getName() {
+    if (bleHandler.deviceConnected == null) {
+      return "No device connected";
+    } else if (bleHandler.deviceConnected!.name.isEmpty) {
+      return "Unknown device";
+    } else {
+      return bleHandler.deviceConnected!.name;
+    }
+  }
+
+  void startReading() {
+    if (bleHandler.connectionStatus == bleDisconnected) {
+      navigator.showErrorPopUp(noDeviceConnected, titleError);
+      return;
+    }
+    bleHandler.isReading = true;
+    notifyListeners();
+    readingPeriod = Timer.periodic(
+      Duration(milliseconds: (chart.ta * 1000).toInt()),
+      ((timer) async {
+        Result<String, String> result = await bleHandler.readCharacteristic(
+          deviceConnected,
+          _serviceUuid,
+          _characteristicUuid,
+        );
+        if (result is Success) {
+          String? value = result.getOrNull();
+          readValue = double.parse(value ?? "0");
+          if (chart.calibration.type == dynamicCal) {
+            addData();
+          }
+          notifyListeners();
+        } else {
+          String? msg = result.getFailureOrNull();
+          navigator.showErrorPopUp(msg!, titleError);
+        }
+      }),
+    );
+  }
+
+  void stopReading() {
+    readingPeriod.cancel();
+    bleHandler.isReading = false;
+    notifyListeners();
+  }
+
+  void changeTA() {
+    if (bleHandler.isReading == true) {
+      stopReading();
+      chart.ta = double.parse(taController.text);
+      startReading();
+    } else {
+      chart.ta = double.parse(taController.text);
+    }
+    taController.clear();
+  }
 }
