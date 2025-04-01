@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/settings/constants/ble_constants.dart';
 import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
+import 'package:pfc_app/core/settings/constants/experiment_types.dart';
 import 'package:pfc_app/core/settings/constants/messages.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/core/utils/result.dart';
@@ -25,7 +27,7 @@ class ReaderViewModel extends ChangeNotifier {
   late ExpModel me;
   final ShareService share;
   final BleHandler bleHandler = GetIt.I<BleHandler>();
-  // TODO se possivel, trocar para elemento do construtor
+  // TODO: se possivel, trocar para elemento do construtor
 
   ReaderViewModel(this.chart, this._db, this.navigator, this.share);
 
@@ -45,9 +47,8 @@ class ReaderViewModel extends ChangeNotifier {
 
   late Timer readingPeriod;
 
-  Calibration calibrationClass = Calibration();
-
   int? calibrationType; //TODO: arrumar isso aqui
+  String? calibrationName;
 
   final List<ExpModel> existingCalibrations = [];
   final List<String> calibrationOptions = [];
@@ -59,12 +60,29 @@ class ReaderViewModel extends ChangeNotifier {
     share.shareFile(data, me);
   }
 
+  void retry() {
+    chart.clear();
+    _db.removeAllDataFrom(expIdCol, me.id);
+    if (chart.calibration.type == interCal) {
+      doCalibration();
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchDataFromDatabase() async {
     final List<Map<String, dynamic>>? data = await _db.getData(me.id);
     final Map<String, dynamic>? strings = await _db.getStringData(me.id);
     final Map<String, dynamic>? calibration = await _db.getCalibrationData(
-      me.id,
+      me.calibrationId,
     );
+    final List<Map<String, dynamic>> calibrationExp = await _db.getExperiment(
+      me.calibrationId,
+    );
+
+    if (me.calibrationId != "N/I") {
+      addCalibration = true;
+      calibrationSelected = true;
+    }
 
     if (strings != null) {
       chart.title = strings[titleCol];
@@ -80,6 +98,13 @@ class ReaderViewModel extends ChangeNotifier {
         double.parse(calibration[tauCol]),
         int.parse(calibration[windowLengthCol]),
       );
+
+      if (calibration[idCol] != me.id) {
+        calibrarionSelectedIsExp = true;
+      }
+      if (chart.calibration.type == interCal) {
+        doCalibration();
+      }
     }
 
     if (data != null) {
@@ -88,15 +113,24 @@ class ReaderViewModel extends ChangeNotifier {
       chart.update(dataConverted);
     }
 
+    if (calibrationExp.isNotEmpty) {
+      calibrationName = calibrationExp[0]["name"];
+    }
+
     notifyListeners();
   }
 
+  void addDesiredTau(double tauD) {
+    chart.calibration.parameters.partialUpdate(newBias: tauD);
+  }
+
   void fetchCalibrationDataFromDatabase() async {
+    log("fetchCalibrationDataFromDatabasefetch", name: "RVM");
     calibrationOptions.clear();
     existingCalibrations.clear();
     final List<Map<String, dynamic>>? maps = await _db.getExperimentsOfType(
       me.projectId,
-      "Calibração", //TODO: mudar isso aqui
+      readerTypes[1],
     );
     if (maps != null) {
       List<ExpModel> data = maps.map((map) => ExpModel.fromMap(map)).toList();
@@ -138,7 +172,11 @@ class ReaderViewModel extends ChangeNotifier {
   }
 
   void newParameters(CalibrationParameters parameters) {
-    calibrationClass.parameters.completeUpdate(
+    log("newParameters", name: "RVM");
+    print(me.id);
+    print(me.calibrationId);
+
+    chart.calibration.parameters.completeUpdate(
       parameters.gain,
       parameters.bias,
       parameters.tau,
@@ -155,6 +193,7 @@ class ReaderViewModel extends ChangeNotifier {
     };
 
     _db.updateData(calibrationDataTable, temp);
+    doCalibration();
 
     notifyListeners();
   }
@@ -167,53 +206,64 @@ class ReaderViewModel extends ChangeNotifier {
   Future<void> processingSelectedCalibration(int value) async {
     int n = existingCalibrations.length;
     calibrationSelected = true;
+
     if (value < n) {
-      calibrationClass.type = existingCalibrations[value].type;
-      Map<String, dynamic>? data = await _db.getCalibrationData(
-        existingCalibrations[value].id,
-      );
       me.calibrationId = existingCalibrations[value].id;
 
+      Map<String, dynamic>? data = await _db.getCalibrationData(
+        me.calibrationId,
+      );
+
       if (data != null) {
-        calibrationClass.parameters.completeUpdate(
-          data[gainCol],
-          data[biasCol],
-          data[tauCol],
-          data[windowLengthCol],
+        chart.calibration.type = data['type'];
+
+        chart.calibration.parameters.completeUpdate(
+          double.parse(data[gainCol]),
+          double.parse(data[biasCol]),
+          double.parse(data[tauCol]),
+          int.parse(data[windowLengthCol]),
         );
+
         doCalibration();
       } else {
-        if (calibrationClass.type != interCal) {
-          noCalibrationEquationInExp = true;
-        } else {
-          doCalibration();
-        }
+        noCalibrationEquationInExp = true;
       }
 
       calibrarionSelectedIsExp = true;
     } else {
+      calibrarionSelectedIsExp = false;
+
       List<String> options = [movingAverageCal, linearCal, dynamicCal];
-      calibrationClass.type = options[value - n];
+      chart.calibration.type = options[value - n];
       me.calibrationId = me.id;
     }
+
+    _db.updateData(expTable, me.toMap());
     notifyListeners();
   }
 
   Future<void> doCalibration() async {
-    if (calibrationClass.type == interCal) {
-      final List<Map<String, dynamic>>? maps = await _db.getData(me.id);
+    List<ValueModel> data = chart.chartData;
+    chart.clear();
+
+    if (chart.calibration.type == interCal) {
+      final List<Map<String, dynamic>>? maps = await _db.getData(
+        me.calibrationId,
+      );
       if (maps == null) return;
 
       List<ValueModel> data =
           maps.map((map) => ValueModel.fromMap(map)).toList();
 
       for (int i = 0; i < data.length; i++) {
-        chart.addPoint(data[i]);
+        chart.calibration.addPoint(
+          point: data[i].yValue,
+          standard: data[i].xValue,
+        );
       }
     }
+
     bool isMA = chart.calibration.type == movingAverageCal;
-    List<ValueModel> data = chart.chartData;
-    chart.clear();
     for (int i = 0; i < data.length; i++) {
       data[i].xValue = chart.calibration.applying(data[i].yValue, ta: chart.ta);
       chart.addPoint(data[i], addInCalibration: isMA);
@@ -266,7 +316,7 @@ class ReaderViewModel extends ChangeNotifier {
         id: const Uuid().v1(),
         expId: me.id,
         time: DateTime.now(),
-        xValue: chart.calibration.applying(readValue, ta: chart.ta),
+        xValue: chart.calibration.applying(value, ta: chart.ta),
         yValue: value,
       );
     } else {
@@ -280,13 +330,13 @@ class ReaderViewModel extends ChangeNotifier {
     }
 
     _db.insertData(dataTable, temp.toMap());
-    chart.addPoint(temp);
+    chart.addPoint(temp, addInCalibration: false);
     notifyListeners();
   }
 
   void removeData(ValueModel item) {
     _db.removeData(item.id);
-    chart.removePoint(item);
+    chart.removePoint(item, isCalibration: false);
     notifyListeners();
   }
   // bleHandler things
@@ -350,5 +400,9 @@ class ReaderViewModel extends ChangeNotifier {
       chart.ta = double.parse(taController.text);
     }
     taController.clear();
+  }
+
+  void refresh() {
+    notifyListeners();
   }
 }

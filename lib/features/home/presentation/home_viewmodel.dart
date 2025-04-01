@@ -28,7 +28,8 @@ class HomePageViewModel extends ChangeNotifier {
   HomePageViewModel(this._auth, this.navigator, this._authViewModel, this._db) {
     controller = TextEditingController();
 
-    _db.addListener(onDbNotifier);
+    fetchDataFromDatabase();
+    // _db.addListener(onDbNotifier);
   }
 
   final List<ProjectsEntity> localProjectList = [];
@@ -39,15 +40,15 @@ class HomePageViewModel extends ChangeNotifier {
   @override
   void dispose() {
     log("Destrutor HomePageViewModel");
-    _db.removeListener(onDbNotifier);
+    // _db.removeListener(onDbNotifier);
     super.dispose();
   }
 
-  void onDbNotifier() {
-    log("onDbNotifier");
-    localProjectList.clear();
-    fetchDataFromDatabase();
-  }
+  // void onDbNotifier() {
+  //   // log("onDbNotifier");
+  //   localProjectList.clear();
+  //   fetchDataFromDatabase();
+  // }
 
   void addToCloud() {
     //TODO: fazer a função que coloca na nuvem
@@ -139,6 +140,7 @@ class HomePageViewModel extends ChangeNotifier {
       return;
     }
 
+    localProjectList.clear();
     localProjectList.addAll(
       maps.map((map) => ProjectsEntity.fromMap(map)).toList(),
     );

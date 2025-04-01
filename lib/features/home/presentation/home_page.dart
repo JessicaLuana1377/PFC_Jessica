@@ -20,7 +20,6 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     currentUser = viewModel.currentUser!;
     super.initState();
-    viewModel.fetchDataFromDatabase();
   }
 
   @override

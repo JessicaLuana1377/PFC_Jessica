@@ -56,7 +56,7 @@ class BleHandler extends ChangeNotifier {
     final result = await completer.future;
     subscription.cancel();
 
-    log("checkBluetoothStatus - result: $result", name: "BLE");
+    //log("checkBluetoothStatus - result: $result", name: "BLE");
 
     return result;
   }
@@ -66,16 +66,16 @@ class BleHandler extends ChangeNotifier {
     bool location = await Permission.location.request().isGranted;
     bool conect = await Permission.bluetoothConnect.request().isGranted;
 
-    log(
-      "requestPermissions - result ${scan && location && conect}",
-      name: "BLE",
-    );
+    // log(
+    //   "requestPermissions - result ${scan && location && conect}",
+    //   name: "BLE",
+    // );
 
     return scan && location && conect;
   }
 
   Future<bool> startScan() async {
-    log("startScan()", name: "BLE");
+    //log("startScan()", name: "BLE");
 
     late StreamSubscription<DiscoveredDevice> scanStreamSubscription;
 
@@ -99,7 +99,7 @@ class BleHandler extends ChangeNotifier {
       }
       discoveredDevices.add(device);
       notifyListeners();
-      log('scan add ${device.id}', name: "BLE");
+      //log('scan add ${device.id}', name: "BLE");
     });
 
     final result = await completer.future;
@@ -117,10 +117,10 @@ class BleHandler extends ChangeNotifier {
             (connectionState) {
               switch (connectionState.connectionState) {
                 case DeviceConnectionState.connected:
-                  log(
-                    'Conexão bem-sucedida com o dispositivo $id',
-                    name: "BLE",
-                  );
+                  // log(
+                  //   'Conexão bem-sucedida com o dispositivo $id',
+                  //   name: "BLE",
+                  // );
                   _deviceConnected = discoveredDevices.firstWhere(
                     (device) => device.id == id,
                   );
@@ -130,10 +130,10 @@ class BleHandler extends ChangeNotifier {
                   completer.complete(0); // Retorna 0 em caso de sucesso
                   break;
                 case DeviceConnectionState.disconnected:
-                  log(
-                    'Dispositivo desconectado ou conexão falhou: $id',
-                    name: "BLE",
-                  );
+                  // log(
+                  //   'Dispositivo desconectado ou conexão falhou: $id',
+                  //   name: "BLE",
+                  // );
                   _connectionStatus = bleDisconnected;
                   _deviceConnected = null;
                   notifyListeners();
@@ -145,7 +145,7 @@ class BleHandler extends ChangeNotifier {
               }
             },
             onError: (error) {
-              log('Erro ao conectar ao dispositivo $id: $error', name: "BLE");
+              //log('Erro ao conectar ao dispositivo $id: $error', name: "BLE");
               completer.complete(1); // Retorna 1 em caso de erro
             },
           );
@@ -154,7 +154,7 @@ class BleHandler extends ChangeNotifier {
       final result = await completer.future;
       return result == 0;
     } catch (e) {
-      log('Erro inesperado: $e', name: "BLE");
+      //log('Erro inesperado: $e', name: "BLE");
       return false; // Retorna 1 em caso de exceção inesperada
     }
   }
@@ -166,7 +166,7 @@ class BleHandler extends ChangeNotifier {
     String characteristicUuidString,
   ) async {
     try {
-      log("readcharacteristic", name: "BLE");
+      //log("readcharacteristic", name: "BLE");
       // Verifica as propriedades da característica
       Uuid serviceUuid = Uuid.parse(serviceUuidString);
       Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
@@ -184,7 +184,7 @@ class BleHandler extends ChangeNotifier {
                 deviceId: deviceId,
               );
               final response = await _ble.readCharacteristic(characteristic);
-              log("Resposta do read: ${response.toString()}", name: "BLE");
+              //log("Resposta do read: ${response.toString()}", name: "BLE");
               return r.Success(String.fromCharCodes(response));
             } else if (characteristic.id == characteristicUuid) {
               return r.Failure(getRWMsg(3));

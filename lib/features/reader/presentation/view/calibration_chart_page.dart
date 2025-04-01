@@ -151,6 +151,13 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                             },
                             child: Text(viewModel.isReading ? "Stop" : "Start"),
                           ),
+                          if (viewModel.type == dynamicCal)
+                            ElevatedButton(
+                              onPressed: () {
+                                viewModel.retry();
+                              },
+                              child: const Text("Recomeçar"),
+                            ),
                           if (viewModel.type != dynamicCal) ...[
                             ElevatedButton(
                               onPressed: () {
@@ -190,36 +197,37 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                           ],
                         ],
                       ),
+                      const SizedBox(height: 15),
+                      Text("Taxa de atualização(s): ${viewModel.ta}"),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 100,
+                            padding: const EdgeInsets.all(15.0),
+                            child: styledTextField(
+                              "ta",
+                              viewModel.taController,
+                              false,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (viewModel.taController.text.isNotEmpty) {
+                                viewModel.changeTA();
+                              }
+                            },
+                            child: const Text("Aplicar"),
+                          ),
+                        ],
+                      ),
                     ],
                   );
                 },
-              ),
-              const SizedBox(height: 15),
-              Text("Taxa de atualização(s): ${viewModel.ta}"),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 100,
-                    padding: const EdgeInsets.all(15.0),
-                    child: styledTextField(
-                      "ta",
-                      viewModel.taController,
-                      false,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (viewModel.taController.text.isNotEmpty) {
-                        viewModel.changeTA();
-                      }
-                    },
-                    child: const Text("Aplicar"),
-                  ),
-                ],
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
@@ -244,6 +252,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
           makeCalibrationEquation(
             linearCal,
             viewModel.chart.calibration.parameters,
+            // action: _functionDouble,
           ),
           const SizedBox(width: 15),
           ElevatedButton(
@@ -298,10 +307,11 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
               makeCalibrationEquation(
                 type,
                 viewModel.chart.calibration.parameters,
+                // action: _functionDouble,
               ),
               ElevatedButton(
                 onPressed: () {
-                  viewModel.chart.calibration.calculate();
+                  viewModel.calculate();
                 },
                 child: const Text("Calcular"),
               ),
@@ -315,7 +325,18 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
           ),
         ],
       );
+    } else if (type == interCal) {
+      return Center(
+        child: ElevatedButton(
+          onPressed: () {
+            viewModel.saveCalibrationData();
+          },
+          child: const Text("Salvar"),
+        ),
+      );
     }
     return const SizedBox();
   }
+
+  void _functionDouble(double u) {}
 }

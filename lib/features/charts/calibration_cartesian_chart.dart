@@ -14,9 +14,7 @@ class CalibrationCartesianChart {
 
   final Calibration calibration;
 
-  CalibrationCartesianChart(this.calibration) {
-    calibration.addListener(init);
-  }
+  CalibrationCartesianChart(this.calibration);
 
   bool showFirstCurve = true;
   bool showSecundCurve = false;
@@ -28,19 +26,15 @@ class CalibrationCartesianChart {
   final _dataChangedController = StreamController<void>.broadcast();
   Stream get onDataChanged => _dataChangedController.stream;
 
-  List<ValueModel> get chartData => _chartData;
+  List<ValueModel> get chartData => List.from(_chartData);
 
-  void init() {
-    if (calibration.type == "Linear") {
-      _makeCalibration();
-    }
-  }
-
-  void update(List<ValueModel> data) {
+  void update(List<ValueModel> data, {addInCalibration = true}) {
     _chartData.addAll(data);
 
-    for (int i = 0; i < data.length; i++) {
-      calibration.addPoint(point: data[i].yValue, standard: data[i].xValue);
+    if (addInCalibration) {
+      for (int i = 0; i < data.length; i++) {
+        calibration.addPoint(point: data[i].yValue, standard: data[i].xValue);
+      }
     }
 
     _notifyDataChanged();
@@ -124,6 +118,7 @@ class CalibrationCartesianChart {
   void clear() {
     _chartData.clear();
     _calibration.clear();
+    calibration.clear();
     _notifyDataChanged();
   }
 
@@ -131,18 +126,21 @@ class CalibrationCartesianChart {
     _chartData.add(newPoint);
     if (addInCalibration) {
       calibration.addPoint(point: newPoint.yValue, standard: newPoint.xValue);
-    }
-    if (calibration.type == linearCal) {
-      _makeCalibration();
+
+      if (calibration.type == linearCal) {
+        _makeCalibration();
+      }
     }
     _notifyDataChanged();
   }
 
-  void removePoint(ValueModel value) {
+  void removePoint(ValueModel value, {isCalibration = true}) {
     _chartData.remove(value);
-    calibration.removePoint(point: value.yValue);
-    if (calibration.type == linearCal) {
-      _makeCalibration();
+    if (isCalibration) {
+      calibration.removePoint(point: value.yValue);
+      if (calibration.type == linearCal) {
+        _makeCalibration();
+      }
     }
   }
 

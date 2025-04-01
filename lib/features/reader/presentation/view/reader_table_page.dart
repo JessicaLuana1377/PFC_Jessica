@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 
 class ReaderTablePage extends StatefulWidget {
@@ -26,9 +25,10 @@ class _ReaderTablePageState extends State<ReaderTablePage> {
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Container(
-          height: MediaQuery.of(context).size.height * rate,
+          height: MediaQuery.of(context).size.height - 150,
           padding: const EdgeInsets.all(15.0),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 15),
@@ -38,7 +38,11 @@ class _ReaderTablePageState extends State<ReaderTablePage> {
                   builder: (context, child) {
                     return SizedBox(
                       width: MediaQuery.of(context).size.width,
-                      child: viewModel.makeTable(),
+                      height: MediaQuery.of(context).size.height * 0.0,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: viewModel.makeTable(),
+                      ),
                     );
                   },
                 ),

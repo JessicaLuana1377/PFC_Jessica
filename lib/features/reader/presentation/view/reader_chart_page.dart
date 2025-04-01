@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants/ble_constants.dart';
+import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
 import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
@@ -80,6 +81,20 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                 builder: (context, child) {
                   return Column(
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Text(
+                            "viewModel.calibrationSelected = ${viewModel.calibrationSelected}",
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              viewModel.refresh();
+                            },
+                            child: const Text("Refresh"),
+                          ),
+                        ],
+                      ),
                       SwitchListTile(
                         title: const Text(
                           "Filtrar dados com calibração",
@@ -104,17 +119,21 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                             const SizedBox(height: 15),
                             if (viewModel.calibrationSelected)
                               makeCalibrationEquation(
-                                viewModel.calibrationClass.type,
-                                viewModel.calibrationClass.parameters,
+                                viewModel.chart.calibration.type,
+                                viewModel.chart.calibration.parameters,
+                                compensating: true,
+                                // action: viewModel.addDesiredTau,
                               ),
                             if (!viewModel.calibrarionSelectedIsExp &&
                                 viewModel.calibrationSelected) ...[
                               const SizedBox(height: 15),
                               makeOptionalCalibrationFields(
-                                viewModel.calibrationClass.type,
+                                viewModel.chart.calibration.type,
                                 viewModel.newParameters,
                               ),
                             ],
+                            if (viewModel.calibrarionSelectedIsExp)
+                              Text("Experimento: ${viewModel.calibrationName}"),
                           ],
                         ],
                       ),
@@ -193,6 +212,12 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                             ),
                           ),
                         ],
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          viewModel.retry();
+                        },
+                        child: const Text("Apagar tudo"),
                       ),
                     ],
                   );

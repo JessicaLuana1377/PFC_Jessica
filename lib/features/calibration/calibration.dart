@@ -1,3 +1,5 @@
+import 'dart:developer' as dev;
+
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
 import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
@@ -19,7 +21,6 @@ class Calibration extends ChangeNotifier {
   List<double> get measuredPoints => _measuredPoints;
 
   void clear() {
-    parameters.completeUpdate(1, 0, 0, 1);
     _measuredPoints.clear();
     _standardPoints.clear();
     _movingAverage.clear();
@@ -28,6 +29,7 @@ class Calibration extends ChangeNotifier {
   }
 
   void addPoint({required double point, double standard = 0}) {
+    dev.log("point: $point, standart: $standard");
     _measuredPoints.add(point);
     _standardPoints.add(standard);
     notifyListeners();
@@ -35,12 +37,16 @@ class Calibration extends ChangeNotifier {
 
   void removePoint({required double point}) {
     int index = _measuredPoints.indexOf(point);
-    _measuredPoints.remove(point);
+    _measuredPoints.remove(index);
     _standardPoints.removeAt(index);
     notifyListeners();
   }
 
   void addInput(double input, double inputTime) {
+    dev.log(
+      "\x1B[31input: $input, inputTime: $inputTime\x1B[0m",
+      name: "Calibration",
+    );
     _input = input;
     _inputTime = inputTime;
   }
@@ -89,7 +95,7 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingLinearRegression(double value) {
-    return value * parameters.gain + parameters.bias;
+    return (value - parameters.bias) / parameters.gain;
   }
 
   double applyingInterpolation(double value) {
@@ -145,24 +151,40 @@ class Calibration extends ChangeNotifier {
   }
 
   void _calculateDynamicParameters(double input, double inputTime) {
+    dev.log("input: $input, inputTime: $inputTime");
     if (_measuredPoints.isEmpty || input == 0) return;
     if (_measuredPoints.length < 2) return;
 
-    double begining = 0;
+    int beginning = 0;
     for (int i = 0; i < _standardPoints.length; i++) {
-      if (_standardPoints[i] >= inputTime) {
-        begining = _measuredPoints[i];
+      dev.log(
+        "standart[$i]: ${_standardPoints[i]}, inputTime: $inputTime",
+        name: "Calculaaaaaaate",
+      );
+      dev.log(
+        "resultado: ${_standardPoints[i] >= inputTime}",
+        name: "Calculaaaaaaate",
+      );
+      if (_standardPoints[i] >= inputTime && i > 0) {
+        beginning = i - 1;
         break;
       }
     }
+    dev.log("beginning: $beginning");
 
-    parameters.gain = (_measuredPoints.last - begining) / input;
+    parameters.gain =
+        (_measuredPoints.last - _measuredPoints[beginning]) / input;
 
     double target63 = _measuredPoints.first + 0.63 * (parameters.gain * input);
 
     for (int i = 0; i < _measuredPoints.length; i++) {
+      dev.log(
+        "standart[$i]: ${_standardPoints[i]}, _measuredPoints[$i]: ${_measuredPoints[i]}",
+        name: "Calculaaaaaaate",
+      );
       if (_measuredPoints[i] >= target63) {
-        parameters.tau = _standardPoints[i] - inputTime;
+        parameters.tau = (_standardPoints[i] - inputTime) / 1000;
+        parameters.bias = parameters.tau;
         break;
       }
     }

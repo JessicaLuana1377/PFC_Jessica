@@ -102,7 +102,14 @@ Widget makeOptionalCalibrationFields(
   );
 }
 
-Widget makeCalibrationEquation(String type, CalibrationParameters parameters) {
+Widget makeCalibrationEquation(
+  String type,
+  CalibrationParameters parameters, {
+  bool compensating = false,
+  // required Function(double) action,
+}) {
+  TextEditingController controller = TextEditingController();
+
   return Column(
     children: [
       if (type == linearCal)
@@ -110,17 +117,56 @@ Widget makeCalibrationEquation(String type, CalibrationParameters parameters) {
           "Equação: y = ${parameters.gain.toStringAsFixed(2)} x + ${parameters.bias.toStringAsFixed(2)}",
         ),
       if (type == dynamicCal)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Column(
           children: [
-            const Text("Equação: G(s) = "),
-            SizedBox(
-              width: 80,
-              child: dynamicEquation(
-                parameters.gain.toStringAsFixed(2),
-                parameters.tau.toStringAsFixed(2),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Equação: G(s) = "),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 200,
+                  child:
+                      compensating
+                          ? dynamicEquationReading(
+                            parameters.gain.toStringAsFixed(2),
+                            parameters.tau.toStringAsFixed(2),
+                            parameters.bias.toStringAsFixed(2),
+                          )
+                          : dynamicEquationCalibration(
+                            parameters.gain.toStringAsFixed(2),
+                            parameters.tau.toStringAsFixed(2),
+                          ),
+                ),
+              ],
             ),
+            if (compensating)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    child: styledTextField(
+                      "tauD",
+                      controller,
+                      false,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (controller.text.isNotEmpty) {
+                        // action(double.parse(tau.text));
+                      }
+                    },
+                    child: const Text("Adicionar"),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 15),
           ],
         ),
       if (type == movingAverageCal)
@@ -131,7 +177,75 @@ Widget makeCalibrationEquation(String type, CalibrationParameters parameters) {
   );
 }
 
-Widget dynamicEquation(String gain, String tau) {
+Widget dynamicEquationReading(String gain, String tauG, String tauD) {
+  return Center(
+    child: Column(
+      children: [
+        RichText(
+          text: TextSpan(
+            style: const TextStyle(color: Colors.black, fontSize: 18),
+            children: [
+              WidgetSpan(
+                child: FractionallySizedBox(
+                  widthFactor: 1.0,
+                  child: Row(
+                    children: [
+                      Text(
+                        gain,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  tauG,
+                                  style: const TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                                const Text("s + 1"),
+                              ],
+                            ),
+                            const SizedBox(
+                              width: 200,
+                              child: Divider(
+                                thickness: 1,
+                                color: Colors.black,
+                                height: 2,
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  tauD,
+                                  style: const TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                                const Text("s + 1"),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget dynamicEquationCalibration(String gain, String tau) {
   return RichText(
     text: TextSpan(
       style: const TextStyle(color: Colors.black, fontSize: 18),

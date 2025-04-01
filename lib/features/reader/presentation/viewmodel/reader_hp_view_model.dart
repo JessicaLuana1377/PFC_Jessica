@@ -15,13 +15,15 @@ class ReaderHPViewModel extends ChangeNotifier {
   final DBManipulator _db;
   final NavigatorService navigator;
 
-  ReaderHPViewModel(this._db, this.navigator);
+  ReaderHPViewModel(this._db, this.navigator) {
+    fetchDataFromDatabase();
+  }
 
   bool init() {
     if (me == null) {
       return false;
     } else {
-      _db.addListener(onDbNotifier);
+      // _db.addListener(onDbNotifier);
       return true;
     }
   }
@@ -31,15 +33,15 @@ class ReaderHPViewModel extends ChangeNotifier {
   @override
   void dispose() {
     log("Destrutor ReaderViewModel");
-    _db.removeListener(onDbNotifier);
+    // _db.removeListener(onDbNotifier);
     super.dispose();
   }
 
-  void onDbNotifier() {
-    log("onDbNotifier");
-    experiments.clear();
-    fetchDataFromDatabase();
-  }
+  // void onDbNotifier() {
+  //   log("onDbNotifier");
+  //   experiments.clear();
+  //   fetchDataFromDatabase();
+  // }
 
   List<ExpModel> experiments = [];
   ReaderModel get project => me;
@@ -60,6 +62,7 @@ class ReaderHPViewModel extends ChangeNotifier {
 
   Future<void> removeExpFromDatabase(ExpModel exp) async {
     await _db.removeExperiment(exp.id);
+    fetchDataFromDatabase();
   }
 
   void goTo(BuildContext context, ExpModel exp) {
@@ -88,5 +91,6 @@ class ReaderHPViewModel extends ChangeNotifier {
     controller.clear();
 
     await _db.insertData(expTable, temp.toMap());
+    fetchDataFromDatabase();
   }
 }

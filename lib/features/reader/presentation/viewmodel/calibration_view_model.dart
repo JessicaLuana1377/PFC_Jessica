@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -59,6 +60,12 @@ class CalibrationViewModel extends ChangeNotifier {
     inputController.dispose();
     bleHandler.isReading = false;
     super.dispose();
+  }
+
+  void retry() {
+    chart.clear();
+    _db.removeAllDataFrom(expIdCol, me.id);
+    notifyListeners();
   }
 
   void updateNames(
@@ -144,6 +151,7 @@ class CalibrationViewModel extends ChangeNotifier {
     if (type == dynamicCal) {
       isManual = false;
     }
+
     notifyListeners();
   }
 
@@ -172,6 +180,7 @@ class CalibrationViewModel extends ChangeNotifier {
         yValue: isManual ? double.parse(yController.text) : readValue,
       );
     }
+    log("yValue: ${temp.yValue}, xValue: ${temp.xValue}");
 
     _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp);
@@ -220,6 +229,10 @@ class CalibrationViewModel extends ChangeNotifier {
     navigator.navigateToPushNamed(route);
   }
 
+  void calculate() {
+    chart.calibration.calculate();
+    notifyListeners();
+  }
   // bleHandler things
 
   String get deviceConnected =>
@@ -281,5 +294,6 @@ class CalibrationViewModel extends ChangeNotifier {
       chart.ta = double.parse(taController.text);
     }
     taController.clear();
+    notifyListeners();
   }
 }

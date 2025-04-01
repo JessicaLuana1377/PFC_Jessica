@@ -26,7 +26,7 @@ class _CalibrationTablePageState extends State<CalibrationTablePage> {
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Container(
-          height: MediaQuery.of(context).size.height * rate,
+          height: MediaQuery.of(context).size.height - 150,
           padding: const EdgeInsets.all(15.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -37,7 +37,11 @@ class _CalibrationTablePageState extends State<CalibrationTablePage> {
                   builder: (context, child) {
                     return SizedBox(
                       width: MediaQuery.of(context).size.width,
-                      child: viewModel.makeTable(),
+                      height: MediaQuery.of(context).size.height * 0.8,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: viewModel.makeTable(),
+                      ),
                     );
                   },
                 ),

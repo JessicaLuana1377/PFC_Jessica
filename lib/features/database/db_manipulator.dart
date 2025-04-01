@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:pfc_app/core/settings/constants/experiment_types.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -14,12 +15,12 @@ class DBManipulator extends ChangeNotifier {
   }
 
   _initClass() async {
-    log("_initClass", name: "db_manipulator");
+    //log("_initClass", name: "db_manipulator");
     db = await DB.instance.database;
   }
 
   Future<List<Map<String, dynamic>>?> getProjects() async {
-    log("getProjects", name: "db_manipulator");
+    //log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'
@@ -34,7 +35,7 @@ class DBManipulator extends ChangeNotifier {
   Future<List<Map<String, dynamic>>?> getExperimentOfProject(
     String projectId,
   ) async {
-    log("getExperiments", name: "db_manipulator");
+    //log("getExperiments", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os experimentos onde o projectId corresponde ao valor passado
@@ -69,7 +70,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>?> getData(String expId) async {
-    log("getDualData", name: "db_manipulator");
+    //log("getDualData", name: "db_manipulator");
     db = await DB.instance.database;
 
     List<Map<String, dynamic>> result = await db.query(
@@ -85,7 +86,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> getStringData(String expId) async {
-    log("getStringData", name: "db_manipulator");
+    //log("getStringData", name: "db_manipulator");
     db = await DB.instance.database;
 
     List<Map<String, dynamic>> result = await db.query(
@@ -101,7 +102,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> getCalibrationData(String expId) async {
-    log("getCalibrationData", name: "db_manipulator");
+    //log("getCalibrationData", name: "db_manipulator");
     db = await DB.instance.database;
 
     List<Map<String, dynamic>> result = await db.query(
@@ -117,7 +118,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<void> insertData(String table, Map<String, dynamic> map) async {
-    log("insertData", name: "db_manipulator");
+    //log("insertData", name: "db_manipulator");
     db = await DB.instance.database;
 
     await db.insert(table, map);
@@ -200,12 +201,29 @@ class DBManipulator extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> removeAllDataFrom(String col, String id) async {
+    db = await DB.instance.database;
+    // Excluir os dados associados ao experimento
+    await db.delete(dataTable, where: '$col = ?', whereArgs: [id]);
+  }
+
   Future<void> updateData(String table, Map<String, dynamic> map) async {
     await db.insert(
       table,
       map,
       conflictAlgorithm: ConflictAlgorithm.replace, // Atualiza se já existir
     );
+  }
+
+  Future<List<Map<String, dynamic>>> getExperiment(String id) async {
+    db = await DB.instance.database;
+
+    List<Map<String, dynamic>> result = await db.query(
+      expTable,
+      where: '$idCol = ? AND $typeCol = ?',
+      whereArgs: [id, readerTypes[1]],
+    );
+    return result;
   }
   ////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////
@@ -214,7 +232,7 @@ class DBManipulator extends ChangeNotifier {
   //////////////////////////////////////////////////////////////////////////////
 
   Future<List<Map<String, dynamic>>?> getAllExperiments() async {
-    log("getProjects", name: "db_manipulator");
+    //log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'
@@ -227,7 +245,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>?> getAllString() async {
-    log("getProjects", name: "db_manipulator");
+    //log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'
@@ -240,7 +258,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>?> getAllCalibration() async {
-    log("getProjects", name: "db_manipulator");
+    //log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'
@@ -253,7 +271,7 @@ class DBManipulator extends ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>?> getAllData() async {
-    log("getProjects", name: "db_manipulator");
+    //log("getProjects", name: "db_manipulator");
     db = await DB.instance.database;
 
     // Consulta todos os registros da tabela 'projects'

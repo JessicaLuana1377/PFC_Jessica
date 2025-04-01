@@ -24,5 +24,5 @@ const String titleCol = "title";
 const String gainCol = "gain";
 const String biasCol = "bias";
 const String windowLengthCol = "windowLength";
-const String tauCol = "tauCol";
+const String tauCol = "tau";
 const String calibrationIdCol = "calibrationIdCol";
