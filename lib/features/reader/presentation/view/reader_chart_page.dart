@@ -122,7 +122,7 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                                 viewModel.chart.calibration.type,
                                 viewModel.chart.calibration.parameters,
                                 compensating: true,
-                                // action: viewModel.addDesiredTau,
+                                action: viewModel.addDesiredTau,
                               ),
                             if (!viewModel.calibrarionSelectedIsExp &&
                                 viewModel.calibrationSelected) ...[
@@ -219,36 +219,37 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                         },
                         child: const Text("Apagar tudo"),
                       ),
+                      const SizedBox(height: 15),
+                      Text("Taxa de atualização(s): ${viewModel.ta}"),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 100,
+                            padding: const EdgeInsets.all(15.0),
+                            child: styledTextField(
+                              "ta",
+                              viewModel.taController,
+                              false,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (viewModel.taController.text.isNotEmpty) {
+                                viewModel.changeTA();
+                              }
+                            },
+                            child: const Text("Aplicar"),
+                          ),
+                        ],
+                      ),
                     ],
                   );
                 },
-              ),
-              const SizedBox(height: 15),
-              Text("Taxa de atualização(s): ${viewModel.ta}"),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 100,
-                    padding: const EdgeInsets.all(15.0),
-                    child: styledTextField(
-                      "ta",
-                      viewModel.taController,
-                      false,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (viewModel.taController.text.isNotEmpty) {
-                        viewModel.changeTA();
-                      }
-                    },
-                    child: const Text("Aplicar"),
-                  ),
-                ],
               ),
               Container(
                 margin: const EdgeInsets.all(10),

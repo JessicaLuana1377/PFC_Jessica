@@ -106,7 +106,7 @@ Widget makeCalibrationEquation(
   String type,
   CalibrationParameters parameters, {
   bool compensating = false,
-  // required Function(double) action,
+  required Function(double) action,
 }) {
   TextEditingController controller = TextEditingController();
 
@@ -159,7 +159,7 @@ Widget makeCalibrationEquation(
                   ElevatedButton(
                     onPressed: () {
                       if (controller.text.isNotEmpty) {
-                        // action(double.parse(tau.text));
+                        action(double.parse(controller.text));
                       }
                     },
                     child: const Text("Adicionar"),
@@ -190,11 +190,6 @@ Widget dynamicEquationReading(String gain, String tauG, String tauD) {
                   widthFactor: 1.0,
                   child: Row(
                     children: [
-                      Text(
-                        gain,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           children: [

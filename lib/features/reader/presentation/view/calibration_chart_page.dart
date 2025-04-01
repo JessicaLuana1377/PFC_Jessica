@@ -252,7 +252,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
           makeCalibrationEquation(
             linearCal,
             viewModel.chart.calibration.parameters,
-            // action: _functionDouble,
+            action: _functionDouble,
           ),
           const SizedBox(width: 15),
           ElevatedButton(
@@ -307,7 +307,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
               makeCalibrationEquation(
                 type,
                 viewModel.chart.calibration.parameters,
-                // action: _functionDouble,
+                action: _functionDouble,
               ),
               ElevatedButton(
                 onPressed: () {

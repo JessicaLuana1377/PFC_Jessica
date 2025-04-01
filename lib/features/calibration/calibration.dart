@@ -9,7 +9,8 @@ class Calibration extends ChangeNotifier {
   final List<double> _measuredPoints = [];
   final List<double> _standardPoints = [];
   final List<double> _movingAverage = [];
-  double oldValue = 0;
+  double xOldValue = 0;
+  double yOldValue = 0;
 
   List<String> types = [linearCal, dynamicCal, interCal, movingAverageCal];
   String type = "Linear";
@@ -24,7 +25,8 @@ class Calibration extends ChangeNotifier {
     _measuredPoints.clear();
     _standardPoints.clear();
     _movingAverage.clear();
-    oldValue = 0;
+    xOldValue = 0;
+    yOldValue = 0;
     notifyListeners();
   }
 
@@ -126,11 +128,20 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingDynamic(double value, double ta) {
-    double alpha = exp(-ta / parameters.tau);
+    double a0 = (2 + parameters.bias * ta) / (2 + parameters.tau * ta);
+    double a1 = (ta - 2) / (2 + parameters.tau * ta);
+    double b0 = (2 + ta) / (2 + parameters.bias * ta);
+    double b1 = (ta - 2) / (2 + parameters.bias * ta);
 
-    double temp = alpha * oldValue + (1 - alpha) * parameters.gain * value;
-    oldValue = temp;
-    return temp;
+    // Aplicação do compensador
+    double saidaAtual =
+        parameters.gain * (a0 * value + a1 * xOldValue - b1 * yOldValue);
+
+    // Atualiza valores anteriores
+    xOldValue = value;
+    yOldValue = saidaAtual;
+
+    return saidaAtual;
   }
 
   void _makeLinearRegression() {

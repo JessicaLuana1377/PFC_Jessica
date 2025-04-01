@@ -122,6 +122,7 @@ class ReaderViewModel extends ChangeNotifier {
 
   void addDesiredTau(double tauD) {
     chart.calibration.parameters.partialUpdate(newBias: tauD);
+    notifyListeners();
   }
 
   void fetchCalibrationDataFromDatabase() async {
