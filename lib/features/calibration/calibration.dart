@@ -128,20 +128,34 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingDynamic(double value, double ta) {
-    double a0 = (2 + parameters.bias * ta) / (2 + parameters.tau * ta);
-    double a1 = (ta - 2) / (2 + parameters.tau * ta);
-    double b0 = (2 + ta) / (2 + parameters.bias * ta);
-    double b1 = (ta - 2) / (2 + parameters.bias * ta);
-
+    // double a0 =
+    //     (1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
+    // double a1 =
+    //     (-1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
+    // double b1 =
+    //     (-1 + ta / (2 * parameters.tau)) / (1 + ta / (2 * parameters.tau));
+    //
+    // double Gcorr = 1;
+    // (1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
     // Aplicação do compensador
-    double saidaAtual =
-        parameters.gain * (a0 * value + a1 * xOldValue - b1 * yOldValue);
+    // double saidaAtual = Gcorr * (a0 * value + a1 * xOldValue - b1 * yOldValue);
 
+    double k =
+        (1 + parameters.gain) /
+        (1 + parameters.gain * (parameters.bias / parameters.tau));
+
+    double a0 = 2 * parameters.bias + ta;
+    double a1 = ta - 2 * parameters.bias;
+    double b0 = 2 * parameters.tau + ta;
+    double b1 = ta - 2 * parameters.tau;
+
+    double output = (b0 * value + b1 * xOldValue + a1 * yOldValue) / a0;
+    output = output * k;
     // Atualiza valores anteriores
     xOldValue = value;
-    yOldValue = saidaAtual;
+    yOldValue = output;
 
-    return saidaAtual;
+    return output;
   }
 
   void _makeLinearRegression() {

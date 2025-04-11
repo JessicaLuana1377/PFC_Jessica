@@ -401,6 +401,7 @@ class ReaderViewModel extends ChangeNotifier {
       chart.ta = double.parse(taController.text);
     }
     taController.clear();
+    notifyListeners();
   }
 
   void refresh() {
