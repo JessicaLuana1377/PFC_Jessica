@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart' as ble;
 import 'package:get_it/get_it.dart';
@@ -6,6 +7,8 @@ import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/ble/presentation/viewmodel/scan_page_model_view.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
+import 'package:pfc_app/features/cloud/cloud.dart';
+import 'package:pfc_app/features/cloud/sincronizer.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
@@ -47,6 +50,7 @@ void setup() {
     () => ReaderHPViewModel(getIt(), getIt()),
   );
 
+  getIt.registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance);
   getIt.registerSingleton<DBManipulator>(DBManipulator());
   getIt.registerSingleton<Uuid>(const Uuid());
   getIt.registerSingleton<FirebaseAuth>(FirebaseAuth.instance);
@@ -61,5 +65,8 @@ void setup() {
   getIt.registerSingleton<AuthViewModel>(AuthViewModel(getIt(), getIt()));
   getIt.registerSingleton<HomePageViewModel>(
     HomePageViewModel(getIt(), getIt(), getIt(), getIt()),
+  );
+  getIt.registerSingleton<ProjectSyncService>(
+    ProjectSyncService(db: getIt(), firestore: getIt()),
   );
 }
