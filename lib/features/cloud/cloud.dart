@@ -195,4 +195,46 @@ class ProjectSyncService {
       return 2;
     }
   }
+
+  // 0 Sucesso
+  // 1 Projeto não encontrado no banco de dados
+  // 2 Projeto já presente na nuvem
+  // 3 outros erros
+  String getUploadMsg(int code) {
+    switch (code) {
+      case 1:
+        return "Projeto não encontrado no banco de dados.";
+      case 2:
+        return "Projeto já presente na nuvem.";
+      case 3:
+        return "Erro desconhecido. Verifique o acesso à internet.";
+    }
+    return "Unknown error";
+  }
+
+  // 0 Sucesso
+  // 1 Projeto já existe no banco de dados
+  // 2 Projeto não existe na nuvem
+  // 3 outros erros
+  String getDownloadMsg(int code) {
+    switch (code) {
+      case 1:
+        return "Projeto já existe no banco de dados.";
+      case 2:
+        return "Projeto não existe na nuvem.";
+      case 3:
+        return "Erro desconhecido. Verifique o acesso à internet.";
+    }
+    return "Unknown error";
+  }
+
+  String getRemoveMsg(int code) {
+    switch (code) {
+      case 1:
+        return "Projeto não existe.";
+      case 2:
+        return "Erro desconhecido. Verifique o acesso à internet para apagar projetos na nuvem.";
+    }
+    return "Unknown error";
+  }
 }

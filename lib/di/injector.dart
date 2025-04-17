@@ -62,11 +62,11 @@ void setup() {
       getIt(),
     ),
   );
-  getIt.registerSingleton<AuthViewModel>(AuthViewModel(getIt(), getIt()));
-  getIt.registerSingleton<HomePageViewModel>(
-    HomePageViewModel(getIt(), getIt(), getIt(), getIt()),
-  );
   getIt.registerSingleton<ProjectSyncService>(
     ProjectSyncService(db: getIt(), firestore: getIt()),
+  );
+  getIt.registerSingleton<AuthViewModel>(AuthViewModel(getIt(), getIt()));
+  getIt.registerSingleton<HomePageViewModel>(
+    HomePageViewModel(getIt(), getIt(), getIt(), getIt(), getIt()),
   );
 }

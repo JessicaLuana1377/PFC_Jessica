@@ -1,6 +1,8 @@
 import 'dart:developer';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/settings/constants/buttons.dart';
 import 'package:pfc_app/core/settings/constants/messages.dart';
 import 'package:pfc_app/core/settings/constants/project_types.dart';
@@ -10,6 +12,8 @@ import 'package:pfc_app/core/utils/build_image.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:pfc_app/features/cloud/cloud.dart';
+import 'package:pfc_app/features/cloud/sincronizer.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
@@ -22,47 +26,64 @@ class HomePageViewModel extends ChangeNotifier {
   final NavigatorService navigator;
   final AuthViewModel _authViewModel;
   final DBManipulator _db;
+  final ProjectSyncService _cloud;
+
+  final FirebaseFirestore firestore = GetIt.I<FirebaseFirestore>();
 
   late final TextEditingController controller;
 
-  HomePageViewModel(this._auth, this.navigator, this._authViewModel, this._db) {
+  HomePageViewModel(
+    this._auth,
+    this.navigator,
+    this._authViewModel,
+    this._db,
+    this._cloud,
+  ) {
     controller = TextEditingController();
 
     fetchDataFromDatabase();
-    // _db.addListener(onDbNotifier);
   }
 
   final List<ProjectsEntity> localProjectList = [];
-  final List<ProjectsEntity> remoteProjectList = [];
+  final List<ProjectSyncListener> projectListeners = [];
 
   UserEntity? get currentUser => _auth.user;
 
   @override
   void dispose() {
-    log("Destrutor HomePageViewModel");
-    // _db.removeListener(onDbNotifier);
+    controller.dispose();
+    for (var project in projectListeners) {
+      project.dispose();
+    }
     super.dispose();
   }
 
-  // void onDbNotifier() {
-  //   // log("onDbNotifier");
-  //   localProjectList.clear();
-  //   fetchDataFromDatabase();
-  // }
+  void startListeners() {
+    for (var listener in projectListeners) {
+      listener.dispose();
+    }
 
-  void addToCloud() {
-    //TODO: fazer a função que coloca na nuvem
+    for (var project in localProjectList) {
+      if (project.inCloud) {
+        ProjectSyncListener projectListener = ProjectSyncListener(
+          db: _db,
+          projectId: project.id,
+          firestore: firestore,
+        );
+        projectListeners.add(projectListener);
+      }
+    }
   }
 
-  void remoteAdd(ProjectsEntity item) {
-    remoteProjectList.add(item);
-    notifyListeners();
-  }
-
-  void localAdd(ProjectsEntity item) {
-    log("localAdd", name: "HomeViewModel");
-    localProjectList.add(item);
-    notifyListeners();
+  Future<void> addToCloud(ProjectsEntity item) async {
+    int ans = await _cloud.uploadProjectToCloud(item.id);
+    if (ans > 0) {
+      navigator.showErrorPopUp(_cloud.getUploadMsg(ans), titleError);
+    } else {
+      item.inCloud = true;
+      _db.updateData(projectsTable, item.toMap());
+      fetchDataFromDatabase();
+    }
   }
 
   Future<void> remove(ProjectsEntity item) async {
@@ -75,25 +96,16 @@ class HomePageViewModel extends ChangeNotifier {
     log(result.toString());
     if (result == false) return;
 
-    if (remoteProjectList.any((test) => test == item)) {
-      remoteRemove(item);
+    if (item.inCloud) {
+      int ans = await _cloud.removeProjectFromCloud(item.id);
+      if (ans > 0) {
+        navigator.showErrorPopUp(_cloud.getRemoveMsg(ans), titleError);
+        return;
+      }
     }
-    if (localProjectList.any((test) => test == item)) {
-      localRemove(item);
-    }
-  }
-
-  void remoteRemove(ProjectsEntity item) {
-    remoteProjectList.remove(item);
-    notifyListeners();
-    // TODO: adicionar caso que nenhum exista
-  }
-
-  void localRemove(ProjectsEntity item) {
-    localProjectList.remove(item);
-    notifyListeners();
     _db.removeProject(item.id);
-    // TODO: adicionar caso nenhum exista
+    fetchDataFromDatabase();
+    notifyListeners();
   }
 
   Future<void> addNewProject() async {
@@ -114,9 +126,10 @@ class HomePageViewModel extends ChangeNotifier {
 
     controller.clear();
 
-    localAdd(temp);
+    fetchDataFromDatabase();
 
     await _db.insertData(projectsTable, temp.toMap());
+    notifyListeners();
   }
 
   Future<void> deleteAccount() async {
@@ -126,6 +139,12 @@ class HomePageViewModel extends ChangeNotifier {
       firstButton: yesButton,
     );
     if (result == true) {
+      for (final project in localProjectList) {
+        if (project.inCloud) {
+          _cloud.removeProjectFromCloud(project.id);
+        }
+      }
+      _db.removeAll();
       _authViewModel.deleteCurrentAccount();
     }
   }
@@ -144,6 +163,8 @@ class HomePageViewModel extends ChangeNotifier {
     localProjectList.addAll(
       maps.map((map) => ProjectsEntity.fromMap(map)).toList(),
     );
+
+    startListeners();
     notifyListeners();
   }
 

@@ -118,6 +118,11 @@ class _HomePageState extends State<HomePage> {
                                           viewModel.localProjectList[index],
                                         );
                                       }
+                                      if (value == "addNuvem") {
+                                        viewModel.addToCloud(
+                                          viewModel.localProjectList[index],
+                                        );
+                                      }
                                     },
                                     itemBuilder:
                                         (context) => [

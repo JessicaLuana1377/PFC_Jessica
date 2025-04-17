@@ -225,6 +225,18 @@ class DBManipulator extends ChangeNotifier {
     );
     return result;
   }
+
+  Future<void> removeAll() async {
+    //TODO: testar
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';",
+    );
+
+    for (final table in tables) {
+      final tableName = table['name'];
+      await db.delete(tableName as String);
+    }
+  }
   ////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////

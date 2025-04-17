@@ -2,15 +2,15 @@ import 'package:pfc_app/features/home/domain/projects_entity.dart';
 
 class ReaderModel implements ProjectsEntity {
   @override
-  final String id;
+  late String id;
   @override
-  final String name;
+  late String name;
   @override
-  final String type;
+  late String type;
   @override
-  final bool inCloud;
+  late bool inCloud;
   @override
-  final DateTime createdOn;
+  late DateTime createdOn;
 
   ReaderModel({
     required this.id,
