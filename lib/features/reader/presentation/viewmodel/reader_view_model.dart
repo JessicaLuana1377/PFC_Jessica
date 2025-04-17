@@ -29,7 +29,15 @@ class ReaderViewModel extends ChangeNotifier {
   final BleHandler bleHandler = GetIt.I<BleHandler>();
   // TODO: se possivel, trocar para elemento do construtor
 
-  ReaderViewModel(this.chart, this._db, this.navigator, this.share);
+  ReaderViewModel(this.chart, this._db, this.navigator, this.share) {
+    _db.addListener(onDbNotifier);
+  }
+
+  @override
+  void dispose() {
+    _db.removeListener(onDbNotifier);
+    super.dispose();
+  }
 
   bool isManual = true;
   bool addCalibration = false;
@@ -58,6 +66,10 @@ class ReaderViewModel extends ChangeNotifier {
   void shareFile() {
     List<ValueModel> data = chart.chartData;
     share.shareFile(data, me);
+  }
+
+  void onDbNotifier() {
+    notifyListeners();
   }
 
   void retry() {
@@ -332,13 +344,11 @@ class ReaderViewModel extends ChangeNotifier {
 
     _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp, addInCalibration: false);
-    notifyListeners();
   }
 
   void removeData(ValueModel item) {
     _db.removeData(item.id);
     chart.removePoint(item, isCalibration: false);
-    notifyListeners();
   }
   // bleHandler things
 
