@@ -37,6 +37,9 @@ class ReaderViewModel extends ChangeNotifier {
   void dispose() {
     _db.removeListener(onDbNotifier);
     super.dispose();
+    xController.dispose();
+    yController.dispose();
+    taController.dispose();
   }
 
   bool isManual = true;

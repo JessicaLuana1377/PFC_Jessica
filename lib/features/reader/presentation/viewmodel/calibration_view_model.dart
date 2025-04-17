@@ -28,6 +28,7 @@ class CalibrationViewModel extends ChangeNotifier {
   CalibrationViewModel(this.chart, this._db, this.navigator, this.share) {
     xController.text = "0";
     yController.text = "0";
+    _db.addListener(onDbNotifier);
   }
 
   bool isManual = true;
@@ -51,6 +52,10 @@ class CalibrationViewModel extends ChangeNotifier {
     share.shareFile(data, me);
   }
 
+  void onDbNotifier() {
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     readingPeriod.cancel();
@@ -59,6 +64,7 @@ class CalibrationViewModel extends ChangeNotifier {
     taController.dispose();
     inputController.dispose();
     bleHandler.isReading = false;
+    _db.removeListener(onDbNotifier);
     super.dispose();
   }
 
