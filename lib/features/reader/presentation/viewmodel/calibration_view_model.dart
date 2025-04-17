@@ -190,13 +190,11 @@ class CalibrationViewModel extends ChangeNotifier {
 
     _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp);
-    notifyListeners();
   }
 
   void removeData(ValueModel item) {
     _db.removeData(item.id);
     chart.removePoint(item);
-    notifyListeners();
   }
 
   Widget makeTable() {
