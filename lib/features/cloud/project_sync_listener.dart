@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
-
-import '../database/db_manipulator.dart';
+import 'package:pfc_app/features/database/db_manipulator.dart';
 
 class ProjectSyncListener {
   final DBManipulator db;

@@ -1,0 +1,184 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
+import 'package:pfc_app/features/database/db_manipulator.dart';
+
+class DataSyncService {
+  final DBManipulator _db;
+  final FirebaseFirestore _firestore;
+  final String projectId;
+  final String expId;
+
+  DataSyncService(this._db, this._firestore, this.projectId, this.expId);
+
+  Future<int> addData(String id) async {
+    try {
+      final dataList = await _db.getData(expId);
+      if (dataList == null) return 1;
+
+      final data = dataList.firstWhere((d) => d[idCol] == id, orElse: () => {});
+      if (data.isEmpty) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .collection(dataTable)
+          .doc(id)
+          .set(data);
+      return 0;
+    } catch (e) {
+      print('Erro ao adicionar dado $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> removeData(String id) async {
+    try {
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .collection(dataTable)
+          .doc(id)
+          .delete();
+      return 0;
+    } catch (e) {
+      print('Erro ao remover dado $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> uptadeData(String id) async {
+    try {
+      final dataList = await _db.getData(expId);
+      if (dataList == null) return 1;
+
+      final data = dataList.firstWhere((d) => d[idCol] == id, orElse: () => {});
+      if (data.isEmpty) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .collection(dataTable)
+          .doc(id)
+          .update(data);
+      return 0;
+    } catch (e) {
+      print('Erro ao atualizar dado $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> addExp(String id) async {
+    try {
+      final exp = await _db.getExperiment(id);
+      if (exp.isEmpty) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(id)
+          .set(exp.first);
+      return 0;
+    } catch (e) {
+      print('Erro ao adicionar experimento $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> removeExp(String id) async {
+    try {
+      final expRef = _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(id);
+
+      await expRef.collection(dataTable).get().then((snap) async {
+        for (var doc in snap.docs) {
+          await doc.reference.delete();
+        }
+      });
+
+      await expRef.collection(stringDataTable).doc(id).delete();
+      await expRef.collection(calibrationDataTable).doc(id).delete();
+      await expRef.delete();
+
+      return 0;
+    } catch (e) {
+      print('Erro ao remover experimento $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> uptadeExp({
+    String? xUnit,
+    String? yUnit,
+    String? calibrationId,
+  }) async {
+    try {
+      final updates = <String, dynamic>{};
+      if (xUnit != null) updates[xUnitCol] = xUnit;
+      if (yUnit != null) updates[yUnitCol] = yUnit;
+      if (calibrationId != null) updates[calibrationIdCol] = calibrationId;
+
+      if (updates.isEmpty) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .update(updates);
+      return 0;
+    } catch (e) {
+      print('Erro ao atualizar experimento $expId: $e');
+      return 1;
+    }
+  }
+
+  Future<int> updateCalibrationData(String id) async {
+    try {
+      final calib = await _db.getCalibrationData(id);
+      if (calib == null) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .collection(calibrationDataTable)
+          .doc(id)
+          .set(calib);
+      return 0;
+    } catch (e) {
+      print('Erro ao atualizar calibração $id: $e');
+      return 1;
+    }
+  }
+
+  Future<int> updateStringData(String id) async {
+    try {
+      final stringData = await _db.getStringData(id);
+      if (stringData == null) return 1;
+
+      await _firestore
+          .collection(projectsTable)
+          .doc(projectId)
+          .collection(expTable)
+          .doc(expId)
+          .collection(stringDataTable)
+          .doc(id)
+          .set(stringData);
+      return 0;
+    } catch (e) {
+      print('Erro ao atualizar string data $id: $e');
+      return 1;
+    }
+  }
+}
