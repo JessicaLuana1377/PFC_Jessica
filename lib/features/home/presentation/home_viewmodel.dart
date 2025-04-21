@@ -12,11 +12,13 @@ import 'package:pfc_app/core/utils/build_image.dart';
 import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
 import 'package:pfc_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/cloud/project_sync_listener.dart';
 import 'package:pfc_app/features/cloud/project_sync_service.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
+import 'package:pfc_app/navigation/exp_home_page_arg.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:pfc_app/temporario.dart';
 import 'package:uuid/uuid.dart';
@@ -28,7 +30,7 @@ class HomePageViewModel extends ChangeNotifier {
   final DBManipulator _db;
   final ProjectSyncService _cloud;
 
-  final FirebaseFirestore firestore = GetIt.I<FirebaseFirestore>();
+  final FirebaseFirestore _firestore = GetIt.I<FirebaseFirestore>();
 
   late final TextEditingController controller;
 
@@ -68,7 +70,7 @@ class HomePageViewModel extends ChangeNotifier {
         ProjectSyncListener projectListener = ProjectSyncListener(
           db: _db,
           projectId: project.id,
-          firestore: firestore,
+          firestore: _firestore,
         );
         projectListeners.add(projectListener);
       }
@@ -150,7 +152,17 @@ class HomePageViewModel extends ChangeNotifier {
   }
 
   void goTo(ProjectsEntity selectedProject) {
-    navigator.navigateToPushNamedWithArgs(routeExpHomePage, selectedProject);
+    DataSyncService dataSyncService = DataSyncService(
+      _db,
+      _firestore,
+      selectedProject.id,
+      "",
+    );
+    ExpHomePageArg args = ExpHomePageArg(
+      project: selectedProject,
+      dataSyncService: dataSyncService,
+    );
+    navigator.navigateToPushNamedWithArgs(routeExpHomePage, args);
   }
 
   Future<void> fetchDataFromDatabase() async {

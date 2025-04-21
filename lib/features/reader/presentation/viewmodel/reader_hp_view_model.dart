@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants/experiment_types.dart';
 import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
@@ -11,21 +12,18 @@ import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:uuid/uuid.dart';
 
 class ReaderHPViewModel extends ChangeNotifier {
-  late ReaderModel me; // TODO: fazer deste um value notifier
+  final ReaderModel me;
   final DBManipulator _db;
   final NavigatorService navigator;
+  final DataSyncService dataSyncService;
 
-  ReaderHPViewModel(this._db, this.navigator) {
+  ReaderHPViewModel(
+    this._db, {
+    required this.navigator,
+    required this.me,
+    required this.dataSyncService,
+  }) {
     fetchDataFromDatabase();
-  }
-
-  bool init() {
-    if (me == null) {
-      return false;
-    } else {
-      // _db.addListener(onDbNotifier);
-      return true;
-    }
   }
 
   final TextEditingController controller = TextEditingController();
@@ -33,15 +31,9 @@ class ReaderHPViewModel extends ChangeNotifier {
   @override
   void dispose() {
     log("Destrutor ReaderViewModel");
-    // _db.removeListener(onDbNotifier);
+    controller.dispose();
     super.dispose();
   }
-
-  // void onDbNotifier() {
-  //   log("onDbNotifier");
-  //   experiments.clear();
-  //   fetchDataFromDatabase();
-  // }
 
   List<ExpModel> experiments = [];
   ReaderModel get project => me;

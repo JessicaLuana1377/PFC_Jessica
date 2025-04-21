@@ -1,30 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_hp_view_model.dart';
 
 class ReaderProjectHomePage extends StatefulWidget {
-  const ReaderProjectHomePage({super.key, required this.me});
+  const ReaderProjectHomePage({
+    super.key,
+    required this.me,
+    required this.dataSyncService,
+  });
   final ProjectsEntity me;
+  final DataSyncService dataSyncService;
 
   @override
   State<ReaderProjectHomePage> createState() => _ReaderProjectHomePageState();
 }
 
 class _ReaderProjectHomePageState extends State<ReaderProjectHomePage> {
-  late final ReaderHPViewModel viewModel = GetIt.I<ReaderHPViewModel>();
+  late final ReaderHPViewModel viewModel;
 
   @override
   void initState() {
     super.initState();
     if (widget.me is ReaderModel) {
-      viewModel.me = widget.me as ReaderModel;
-      viewModel.init();
-      viewModel.fetchDataFromDatabase();
+      viewModel = GetIt.I<ReaderHPViewModel>(
+        param1: widget.me,
+        param2: widget.dataSyncService,
+      );
     }
-    // TODO: pegar os dados do banco de dados e, se possivel, linkar eles com a nuvem
   }
 
   @override
@@ -95,7 +101,6 @@ class _ReaderProjectHomePageState extends State<ReaderProjectHomePage> {
                                   trailing: PopupMenuButton<String>(
                                     onSelected: (value) {
                                       if (value == "excluir") {
-                                        // TODO: adicionar ação de excluir experimento
                                         viewModel.removeExpFromDatabase(
                                           viewModel.experiments[index],
                                         );

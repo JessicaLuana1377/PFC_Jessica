@@ -21,14 +21,22 @@ class CalibrationViewModel extends ChangeNotifier {
   final CalibrationCartesianChart chart;
   final DBManipulator _db;
   final NavigatorService navigator;
-  late ExpModel me;
+  final ExpModel me;
   final ShareService share;
-  final BleHandler bleHandler = GetIt.I<BleHandler>();
+  final BleHandler bleHandler;
 
-  CalibrationViewModel(this.chart, this._db, this.navigator, this.share) {
+  CalibrationViewModel(
+    this.chart,
+    this._db,
+    this.navigator,
+    this.share,
+    this.bleHandler, {
+    required this.me,
+  }) {
     xController.text = "0";
     yController.text = "0";
     _db.addListener(onDbNotifier);
+    fetchDataFromDatabase();
   }
 
   bool isManual = true;

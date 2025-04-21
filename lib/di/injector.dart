@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart' as ble;
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -7,9 +8,13 @@ import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/ble/presentation/viewmodel/scan_page_model_view.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/cloud/project_sync_service.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
+import 'package:pfc_app/features/home/data/reader_model.dart';
+import 'package:pfc_app/features/home/domain/projects_entity.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
+import 'package:pfc_app/features/reader/data/exp_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_hp_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
@@ -39,14 +44,27 @@ void setup() {
     () => CalibrationCartesianChart(getIt()),
   );
 
-  getIt.registerFactory<CalibrationViewModel>(
-    () => CalibrationViewModel(getIt(), getIt(), getIt(), getIt()),
+  getIt.registerFactoryParam<CalibrationViewModel, ExpModel, void>(
+    (ExpModel exp, _) => CalibrationViewModel(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      me: exp,
+    ),
   );
-  getIt.registerFactory<ReaderViewModel>(
-    () => ReaderViewModel(getIt(), getIt(), getIt(), getIt()),
+  getIt.registerFactoryParam<ReaderViewModel, ExpModel, void>(
+    (ExpModel exp, _) =>
+        ReaderViewModel(getIt(), getIt(), getIt(), getIt(), getIt(), me: exp),
   );
-  getIt.registerFactory<ReaderHPViewModel>(
-    () => ReaderHPViewModel(getIt(), getIt()),
+  getIt.registerFactoryParam<ReaderHPViewModel, ReaderModel, DataSyncService>(
+    (ReaderModel exp, DataSyncService sync) => ReaderHPViewModel(
+      getIt(),
+      me: exp,
+      dataSyncService: sync,
+      navigator: getIt(),
+    ),
   );
 
   getIt.registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance);

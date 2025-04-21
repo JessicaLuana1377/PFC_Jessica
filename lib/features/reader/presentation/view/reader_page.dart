@@ -15,13 +15,12 @@ class ReaderPage extends StatefulWidget {
 
 class _ReaderPageState extends State<ReaderPage> {
   int _myIndex = 0;
-  ReaderViewModel viewModel = GetIt.I<ReaderViewModel>();
+  late ReaderViewModel viewModel;
   List<Widget> screen = [];
 
   @override
   void initState() {
-    viewModel.me = widget.me;
-    viewModel.fetchDataFromDatabase();
+    viewModel = GetIt.I<ReaderViewModel>(param1: widget.me);
     screen = [
       ReaderChartPage(viewModel: viewModel),
       ReaderTablePage(viewModel: viewModel),

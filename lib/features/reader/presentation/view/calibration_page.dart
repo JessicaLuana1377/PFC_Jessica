@@ -15,13 +15,12 @@ class CalibrationPage extends StatefulWidget {
 
 class _CalibrationPageState extends State<CalibrationPage> {
   int _myIndex = 0;
-  CalibrationViewModel viewModel = GetIt.I<CalibrationViewModel>();
+  late CalibrationViewModel viewModel;
   List<Widget> screen = [];
 
   @override
   void initState() {
-    viewModel.me = widget.me;
-    viewModel.fetchDataFromDatabase();
+    viewModel = GetIt.I<CalibrationViewModel>(param1: widget.me);
     screen = [
       CalibrationChartPage(viewModel: viewModel),
       CalibrationTablePage(viewModel: viewModel),

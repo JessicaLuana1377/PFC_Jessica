@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants/ble_constants.dart';
-import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
 import 'package:pfc_app/core/settings/constants/routes.dart';
 import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
