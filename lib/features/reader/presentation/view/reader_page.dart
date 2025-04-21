@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
 import 'package:pfc_app/features/reader/presentation/view/reader_chart_page.dart';
 import 'package:pfc_app/features/reader/presentation/view/reader_table_page.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 
 class ReaderPage extends StatefulWidget {
-  const ReaderPage({super.key, required this.me});
+  const ReaderPage({
+    super.key,
+    required this.me,
+    required this.dataSyncService,
+  });
   final ExpModel me;
+  final DataSyncService dataSyncService;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -20,7 +26,10 @@ class _ReaderPageState extends State<ReaderPage> {
 
   @override
   void initState() {
-    viewModel = GetIt.I<ReaderViewModel>(param1: widget.me);
+    viewModel = GetIt.I<ReaderViewModel>(
+      param1: widget.me,
+      param2: widget.dataSyncService,
+    );
     screen = [
       ReaderChartPage(viewModel: viewModel),
       ReaderTablePage(viewModel: viewModel),

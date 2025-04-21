@@ -44,19 +44,27 @@ void setup() {
     () => CalibrationCartesianChart(getIt()),
   );
 
-  getIt.registerFactoryParam<CalibrationViewModel, ExpModel, void>(
-    (ExpModel exp, _) => CalibrationViewModel(
+  getIt.registerFactoryParam<CalibrationViewModel, ExpModel, DataSyncService>(
+    (ExpModel exp, DataSyncService sync) => CalibrationViewModel(
       getIt(),
       getIt(),
       getIt(),
       getIt(),
       getIt(),
       me: exp,
+      dataSyncService: sync,
     ),
   );
-  getIt.registerFactoryParam<ReaderViewModel, ExpModel, void>(
-    (ExpModel exp, _) =>
-        ReaderViewModel(getIt(), getIt(), getIt(), getIt(), getIt(), me: exp),
+  getIt.registerFactoryParam<ReaderViewModel, ExpModel, DataSyncService>(
+    (ExpModel exp, DataSyncService sync) => ReaderViewModel(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      me: exp,
+      dataSyncService: sync,
+    ),
   );
   getIt.registerFactoryParam<ReaderHPViewModel, ReaderModel, DataSyncService>(
     (ReaderModel exp, DataSyncService sync) => ReaderHPViewModel(

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:pfc_app/core/settings/constants/ble_constants.dart';
 import 'package:pfc_app/core/settings/constants/calibration_constants.dart';
 import 'package:pfc_app/core/settings/constants/messages.dart';
@@ -10,6 +9,7 @@ import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/core/utils/result.dart';
 import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
@@ -24,6 +24,7 @@ class CalibrationViewModel extends ChangeNotifier {
   final ExpModel me;
   final ShareService share;
   final BleHandler bleHandler;
+  final DataSyncService dataSyncService;
 
   CalibrationViewModel(
     this.chart,
@@ -32,6 +33,7 @@ class CalibrationViewModel extends ChangeNotifier {
     this.share,
     this.bleHandler, {
     required this.me,
+    required this.dataSyncService,
   }) {
     xController.text = "0";
     yController.text = "0";

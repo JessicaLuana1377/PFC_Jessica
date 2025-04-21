@@ -12,6 +12,7 @@ import 'package:pfc_app/core/utils/result.dart';
 import 'package:pfc_app/features/ble/data/ble_handler.dart';
 import 'package:pfc_app/features/calibration/calibration.dart';
 import 'package:pfc_app/features/charts/calibration_cartesian_chart.dart';
+import 'package:pfc_app/features/cloud/data_sync_service.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
@@ -27,7 +28,7 @@ class ReaderViewModel extends ChangeNotifier {
   final ExpModel me;
   final ShareService share;
   final BleHandler bleHandler;
-  // TODO: se possivel, trocar para elemento do construtor
+  final DataSyncService dataSyncService;
 
   ReaderViewModel(
     this.chart,
@@ -36,6 +37,7 @@ class ReaderViewModel extends ChangeNotifier {
     this.share,
     this.bleHandler, {
     required this.me,
+    required this.dataSyncService,
   }) {
     _db.addListener(onDbNotifier);
     fetchDataFromDatabase();

@@ -18,6 +18,7 @@ import 'package:pfc_app/features/reader/presentation/view/reader_table_page.dart
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
 import 'package:pfc_app/navigation/exp_home_page_arg.dart';
+import 'package:pfc_app/navigation/reader_exps_args.dart';
 
 class AppRoutes {
   // Mapeando as rotas e suas respectivas telas
@@ -36,8 +37,8 @@ class AppRoutes {
       );
     },
     routeReaderHomePage: (context) {
-      final arg = ModalRoute.of(context)?.settings.arguments as ExpModel;
-      return ReaderPage(me: arg);
+      final args = ModalRoute.of(context)?.settings.arguments as ReaderExpsArgs;
+      return ReaderPage(me: args.exp, dataSyncService: args.dataSyncService);
     },
     routeReaderChartPage: (context) {
       final arg = ModalRoute.of(context)?.settings.arguments as ReaderViewModel;
@@ -48,8 +49,11 @@ class AppRoutes {
       return ReaderTablePage(viewModel: arg);
     },
     routeCalHomePage: (context) {
-      final arg = ModalRoute.of(context)?.settings.arguments as ExpModel;
-      return CalibrationPage(me: arg);
+      final args = ModalRoute.of(context)?.settings.arguments as ReaderExpsArgs;
+      return CalibrationPage(
+        me: args.exp,
+        dataSyncService: args.dataSyncService,
+      );
     },
     routeCalChartPage: (context) {
       final arg =

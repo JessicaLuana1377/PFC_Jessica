@@ -32,6 +32,22 @@ class DBManipulator extends ChangeNotifier {
     return null;
   }
 
+  Future<bool> projectInCloud(String id) async {
+    db = await DB.instance.database;
+
+    List<Map<String, dynamic>> result = await db.query(
+      projectsTable,
+      whereArgs: [id],
+      where: '$idCol = ?',
+    );
+    if (result.isNotEmpty) {
+      if (result[0][inCLoudCol] == 1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<List<Map<String, dynamic>>?> getExperimentOfProject(
     String projectId,
   ) async {

@@ -9,6 +9,7 @@ import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
+import 'package:pfc_app/navigation/reader_exps_args.dart';
 import 'package:uuid/uuid.dart';
 
 class ReaderHPViewModel extends ChangeNotifier {
@@ -58,12 +59,12 @@ class ReaderHPViewModel extends ChangeNotifier {
   }
 
   void goTo(BuildContext context, ExpModel exp) {
-    // TODO: corrigir a navegação
-    if (exp.type == readerTypes[1] || exp.type == "Calibração") {
-      //TODO: remover o calibração
-      navigator.navigateToPushNamedWithArgs(routeCalHomePage, exp);
+    dataSyncService.expId = exp.id;
+    ReaderExpsArgs args = ReaderExpsArgs(exp, dataSyncService);
+    if (exp.type == readerTypes[1]) {
+      navigator.navigateToPushNamedWithArgs(routeCalHomePage, args);
     } else {
-      navigator.navigateToPushNamedWithArgs(routeReaderHomePage, exp);
+      navigator.navigateToPushNamedWithArgs(routeReaderHomePage, args);
     }
   }
 

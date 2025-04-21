@@ -5,8 +5,8 @@ import 'package:pfc_app/features/database/db_manipulator.dart';
 class DataSyncService {
   final DBManipulator _db;
   final FirebaseFirestore _firestore;
-  final String projectId;
-  final String expId;
+  String projectId;
+  String expId;
 
   DataSyncService(this._db, this._firestore, this.projectId, this.expId);
 
