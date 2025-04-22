@@ -63,6 +63,9 @@ class DefaultFirebaseOptions {
     messagingSenderId: '171354400284',
     projectId: 'pfc-app-448c5',
     storageBucket: 'pfc-app-448c5.firebasestorage.app',
+    androidClientId: '171354400284-357edge6rk0ll1t2aobugh7vi2q3hre8.apps.googleusercontent.com',
+    iosClientId: '171354400284-4pgt7eb3k1pqj9a90iua14bn4t4o36gt.apps.googleusercontent.com',
     iosBundleId: 'com.example.pfcApp',
   );
+
 }

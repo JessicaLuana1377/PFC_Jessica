@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
@@ -9,7 +11,7 @@ class ProjectSyncService {
   ProjectSyncService({required this.db, required this.firestore});
 
   Future<void> _updateInCloudFlag(Map<String, dynamic> project) async {
-    project[inCLoudCol] = true;
+    project[inCloudCol] = 1;
     await db.updateData(projectsTable, project);
   }
 
@@ -18,6 +20,7 @@ class ProjectSyncService {
   // 2 Projeto já presente na nuvem
   // 3 outros erros
   Future<int> uploadProjectToCloud(String projectId) async {
+    log('upload to cloud', name: 'cloud');
     try {
       final projects = await db.getProjects();
       final project = projects?.firstWhere((p) => p[idCol] == projectId);
@@ -29,9 +32,7 @@ class ProjectSyncService {
       final experiments = await db.getExperimentOfProject(projectId);
       final Map<String, dynamic> projectData =
           Map.from(project)
-            ..remove(inCLoudCol)
-            ..[createdOnCol] =
-                (project[createdOnCol] as DateTime).toIso8601String()
+            ..remove(inCloudCol)
             ..['userCount'] = 1;
 
       final projectRef = firestore.collection(projectsTable).doc(projectId);
@@ -79,9 +80,12 @@ class ProjectSyncService {
         }
       }
 
-      await _updateInCloudFlag(project);
-      return 1;
-    } catch (e) {
+      await _updateInCloudFlag(Map<String, dynamic>.from(project));
+      return 0;
+    } catch (e, stack) {
+      print('Erro: $e');
+      print('Tipo: ${e.runtimeType}');
+      print('Stack trace: $stack');
       return 3;
     }
   }
@@ -91,6 +95,7 @@ class ProjectSyncService {
   // 2 Projeto não existe na nuvem
   // 3 outros erros
   Future<int> downloadProjectFromCloud(String projectId) async {
+    log('download from cloud', name: 'cloud');
     try {
       final localProjects = await db.getProjects();
       final existsLocally =
@@ -153,7 +158,7 @@ class ProjectSyncService {
         }
       }
 
-      return 1;
+      return 0;
     } catch (e) {
       return 3;
     }
@@ -163,6 +168,7 @@ class ProjectSyncService {
   // 1 Projeto não existe
   // 2 erro
   Future<int> removeProjectFromCloud(String projectId) async {
+    log('remove from cloud', name: 'cloud');
     try {
       final projectRef = firestore.collection(projectsTable).doc(projectId);
 

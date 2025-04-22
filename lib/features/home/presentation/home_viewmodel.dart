@@ -105,9 +105,8 @@ class HomePageViewModel extends ChangeNotifier {
         return;
       }
     }
-    _db.removeProject(item.id);
-    fetchDataFromDatabase();
-    notifyListeners();
+    await _db.removeProject(item.id);
+    await fetchDataFromDatabase();
   }
 
   Future<void> addNewProject() async {
@@ -128,10 +127,8 @@ class HomePageViewModel extends ChangeNotifier {
 
     controller.clear();
 
-    fetchDataFromDatabase();
-
     await _db.insertData(projectsTable, temp.toMap());
-    notifyListeners();
+    fetchDataFromDatabase();
   }
 
   Future<void> deleteAccount() async {

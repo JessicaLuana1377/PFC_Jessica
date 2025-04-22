@@ -41,7 +41,7 @@ class DBManipulator extends ChangeNotifier {
       where: '$idCol = ?',
     );
     if (result.isNotEmpty) {
-      if (result[0][inCLoudCol] == 1) {
+      if (result[0][inCloudCol] == 1) {
         return true;
       }
     }

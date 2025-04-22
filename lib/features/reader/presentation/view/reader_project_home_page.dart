@@ -101,7 +101,7 @@ class _ReaderProjectHomePageState extends State<ReaderProjectHomePage> {
                                   trailing: PopupMenuButton<String>(
                                     onSelected: (value) {
                                       if (value == "excluir") {
-                                        viewModel.removeExpFromDatabase(
+                                        viewModel.removeExp(
                                           viewModel.experiments[index],
                                         );
                                       }

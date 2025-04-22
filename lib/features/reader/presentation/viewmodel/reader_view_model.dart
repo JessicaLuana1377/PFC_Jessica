@@ -85,13 +85,26 @@ class ReaderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void retry() {
+  Future<void> retry() async {
     chart.clear();
-    _db.removeAllDataFrom(expIdCol, me.id);
+
+    final List<Map<String, dynamic>>? data = await _db.getData(me.id);
+    if (data != null) {
+      for (var item in data) {
+        await dataSyncService.removeData(item[idCol]);
+      }
+    }
+
+    await _db.removeAllDataFrom(expIdCol, me.id);
     if (chart.calibration.type == interCal) {
       doCalibration();
     }
     notifyListeners();
+  }
+
+  Future<void> dataUpdate(ValueModel item) async {
+    await _db.updateData(dataTable, item.toMap());
+    await dataSyncService.uptadeData(item.id);
   }
 
   Future<void> fetchDataFromDatabase() async {
@@ -171,13 +184,13 @@ class ReaderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateNames(
+  Future<void> updateNames(
     String title,
     String xLabel,
     String yLabel,
     String xUnit,
     String yUnit,
-  ) {
+  ) async {
     me.xUnit = xUnit;
     me.yUnit = yUnit;
 
@@ -193,14 +206,14 @@ class ReaderViewModel extends ChangeNotifier {
     chart.ylabel = yLabel;
 
     notifyListeners();
-    _db.updateData(expTable, me.toMap());
-    _db.updateData(stringDataTable, temp);
+    await _db.updateData(expTable, me.toMap());
+    await _db.updateData(stringDataTable, temp);
+    await dataSyncService.uptadeExp(xUnit: me.xUnit, yUnit: me.yUnit);
+    await dataSyncService.updateStringData(me.id);
   }
 
-  void newParameters(CalibrationParameters parameters) {
+  Future<void> newParameters(CalibrationParameters parameters) async {
     log("newParameters", name: "RVM");
-    print(me.id);
-    print(me.calibrationId);
 
     chart.calibration.parameters.completeUpdate(
       parameters.gain,
@@ -218,9 +231,10 @@ class ReaderViewModel extends ChangeNotifier {
       windowLengthCol: chart.calibration.parameters.windowLength.toString(),
     };
 
-    _db.updateData(calibrationDataTable, temp);
-    doCalibration();
+    await _db.updateData(calibrationDataTable, temp);
+    await dataSyncService.updateCalibrationData(me.calibrationId);
 
+    doCalibration();
     notifyListeners();
   }
 
@@ -264,7 +278,9 @@ class ReaderViewModel extends ChangeNotifier {
       me.calibrationId = me.id;
     }
 
-    _db.updateData(expTable, me.toMap());
+    await _db.updateData(expTable, me.toMap());
+    await dataSyncService.uptadeExp(calibrationId: me.calibrationId);
+    await dataSyncService.updateCalibrationData(me.calibrationId);
     notifyListeners();
   }
 
@@ -293,7 +309,7 @@ class ReaderViewModel extends ChangeNotifier {
     for (int i = 0; i < data.length; i++) {
       data[i].xValue = chart.calibration.applying(data[i].yValue, ta: chart.ta);
       chart.addPoint(data[i], addInCalibration: isMA);
-      _db.updateData(dataTable, data[i].toMap());
+      dataUpdate(data[i]);
     }
   }
 
@@ -333,7 +349,7 @@ class ReaderViewModel extends ChangeNotifier {
     navigator.navigateToPushNamed(route);
   }
 
-  void addData() {
+  Future<void> addData() async {
     ValueModel temp;
     double value = isManual ? double.parse(yController.text) : readValue;
 
@@ -355,12 +371,14 @@ class ReaderViewModel extends ChangeNotifier {
       );
     }
 
-    _db.insertData(dataTable, temp.toMap());
+    await _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp, addInCalibration: false);
+    await dataSyncService.addData(temp.id);
   }
 
-  void removeData(ValueModel item) {
-    _db.removeData(item.id);
+  Future<void> removeData(ValueModel item) async {
+    await dataSyncService.removeData(item.id);
+    await _db.removeData(item.id);
     chart.removePoint(item, isCalibration: false);
   }
   // bleHandler things

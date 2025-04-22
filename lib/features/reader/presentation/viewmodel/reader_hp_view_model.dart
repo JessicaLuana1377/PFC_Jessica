@@ -49,11 +49,10 @@ class ReaderHPViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // void updateDataWithCloud() {}
-  // void saveDataToCloud() {}
-  // void removeDataFromCloud() {}
-
-  Future<void> removeExpFromDatabase(ExpModel exp) async {
+  Future<void> removeExp(ExpModel exp) async {
+    if (me.inCloud) {
+      await dataSyncService.removeExp(exp.id);
+    }
     await _db.removeExperiment(exp.id);
     fetchDataFromDatabase();
   }
@@ -84,6 +83,10 @@ class ReaderHPViewModel extends ChangeNotifier {
     controller.clear();
 
     await _db.insertData(expTable, temp.toMap());
+
+    if (me.inCloud) {
+      await dataSyncService.addExp(temp.id);
+    }
     fetchDataFromDatabase();
   }
 }

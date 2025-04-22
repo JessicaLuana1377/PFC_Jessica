@@ -29,7 +29,7 @@ class ProjectSyncListener {
       if (snapshot.exists) {
         final data = Map<String, dynamic>.from(snapshot.data()!);
         data.remove('userCount'); // ✅ Remove o userCount
-        data[inCLoudCol] = true; // ✅ Marca como vindo da nuvem
+        data[inCloudCol] = 1; // ✅ Marca como vindo da nuvem
         data[idCol] = projectId; // ✅ Inclui o ID do projeto
 
         await db.updateData(projectsTable, data);
@@ -49,8 +49,6 @@ class ProjectSyncListener {
         if (rawData == null || rawData.isEmpty) continue;
 
         final expData = Map<String, dynamic>.from(rawData);
-        expData[idCol] = docChange.doc.id;
-
         db.updateData(expTable, expData);
       }
     });
@@ -70,10 +68,7 @@ class ProjectSyncListener {
             .snapshots()
             .listen((calibSnap) {
               if (calibSnap.exists) {
-                db.updateData(
-                  calibrationDataTable,
-                  calibSnap.data()!..['id'] = expId,
-                );
+                db.updateData(calibrationDataTable, calibSnap.data()!);
               }
             });
 
@@ -85,10 +80,7 @@ class ProjectSyncListener {
             .snapshots()
             .listen((stringSnap) {
               if (stringSnap.exists) {
-                db.updateData(
-                  stringDataTable,
-                  stringSnap.data()!..['id'] = expId,
-                );
+                db.updateData(stringDataTable, stringSnap.data()!);
               }
             });
 
@@ -105,8 +97,6 @@ class ProjectSyncListener {
                 if (rawData == null || rawData.isEmpty) continue;
 
                 final data = Map<String, dynamic>.from(rawData);
-                data[expId] = expId; // Ajuda a associar o dado ao experimento
-
                 db.updateData(dataTable, data);
               }
             });

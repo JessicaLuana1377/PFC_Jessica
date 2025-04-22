@@ -11,6 +11,10 @@ class DataSyncService {
   DataSyncService(this._db, this._firestore, this.projectId, this.expId);
 
   Future<int> addData(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final dataList = await _db.getData(expId);
       if (dataList == null) return 1;
@@ -34,6 +38,10 @@ class DataSyncService {
   }
 
   Future<int> removeData(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       await _firestore
           .collection(projectsTable)
@@ -51,6 +59,10 @@ class DataSyncService {
   }
 
   Future<int> uptadeData(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final dataList = await _db.getData(expId);
       if (dataList == null) return 1;
@@ -74,6 +86,10 @@ class DataSyncService {
   }
 
   Future<int> addExp(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final exp = await _db.getExperiment(id);
       if (exp.isEmpty) return 1;
@@ -92,6 +108,10 @@ class DataSyncService {
   }
 
   Future<int> removeExp(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final expRef = _firestore
           .collection(projectsTable)
@@ -121,6 +141,10 @@ class DataSyncService {
     String? yUnit,
     String? calibrationId,
   }) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final updates = <String, dynamic>{};
       if (xUnit != null) updates[xUnitCol] = xUnit;
@@ -143,6 +167,10 @@ class DataSyncService {
   }
 
   Future<int> updateCalibrationData(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final calib = await _db.getCalibrationData(id);
       if (calib == null) return 1;
@@ -163,6 +191,10 @@ class DataSyncService {
   }
 
   Future<int> updateStringData(String id) async {
+    final inCloud = await _db.projectInCloud(projectId);
+    if (!inCloud) {
+      return 1;
+    }
     try {
       final stringData = await _db.getStringData(id);
       if (stringData == null) return 1;
