@@ -394,6 +394,7 @@ class ReaderViewModel extends ChangeNotifier {
     await dataSyncService.removeData(item.id);
     await _db.removeData(item.id);
     chart.removePoint(item, isCalibration: false);
+    notifyListeners();
   }
   // bleHandler things
 

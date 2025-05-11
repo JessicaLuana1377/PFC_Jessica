@@ -25,6 +25,7 @@ class ReaderHPViewModel extends ChangeNotifier {
     required this.dataSyncService,
   }) {
     fetchDataFromDatabase();
+    _db.addListener(onDbNotifier);
   }
 
   final TextEditingController controller = TextEditingController();
@@ -33,6 +34,7 @@ class ReaderHPViewModel extends ChangeNotifier {
   void dispose() {
     log("Destrutor ReaderViewModel");
     controller.dispose();
+    _db.removeListener(onDbNotifier);
     super.dispose();
   }
 

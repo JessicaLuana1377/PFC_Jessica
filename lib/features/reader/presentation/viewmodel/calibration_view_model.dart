@@ -196,9 +196,10 @@ class CalibrationViewModel extends ChangeNotifier {
     chart.addPoint(temp);
   }
 
-  void removeData(ValueModel item) {
-    _db.removeData(item.id);
+  Future<void> removeData(ValueModel item) async {
+    await _db.removeData(item.id);
     chart.removePoint(item);
+    notifyListeners();
   }
 
   Widget makeTable() {

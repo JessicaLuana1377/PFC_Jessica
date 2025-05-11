@@ -118,7 +118,7 @@ class ProjectSyncListener {
         final data = Map<String, dynamic>.from(snapshot.data()!);
 
         // Verifique se quem escreveu a mudança é o usuário autenticado
-        final String updatedBy = data[updatedByCol];
+        final String updatedBy = data[updatedByCol] ?? "";
 
         if (updatedBy != uid) {
           data.remove(updatedByCol);
@@ -136,7 +136,7 @@ class ProjectSyncListener {
     // Listener para os experimentos
     final experimentsSub = projectRef.collection(expTable).snapshots().listen((
       querySnapshot,
-    ) {
+    ) async {
       for (final docChange in querySnapshot.docChanges) {
         final rawData = docChange.doc.data();
 
@@ -144,12 +144,21 @@ class ProjectSyncListener {
         if (rawData == null || rawData.isEmpty) continue;
 
         final expData = Map<String, dynamic>.from(rawData);
-        final String updatedBy = expData[updatedByCol];
+        final String updatedBy = expData[updatedByCol] ?? "";
 
         // Se o UID não for igual ao updatedByCol, significa que a mudança foi feita por outra pessoa
         if (updatedBy != uid) {
           expData.remove(updatedByCol);
-          db.updateData(expTable, expData); // Atualiza o banco de dados
+
+          switch (docChange.type) {
+            case DocumentChangeType.added:
+            case DocumentChangeType.modified:
+              await db.updateData(expTable, expData);
+              break;
+            case DocumentChangeType.removed:
+              await db.removeExperiment(expData[idCol]);
+              break;
+          }
         }
       }
     });
@@ -170,7 +179,7 @@ class ProjectSyncListener {
             .listen((calibSnap) async {
               if (calibSnap.exists) {
                 final calibData = calibSnap.data()!;
-                final String updatedBy = calibData[updatedByCol];
+                final String updatedBy = calibData[updatedByCol] ?? "";
 
                 if (updatedBy != uid) {
                   calibData.remove(updatedByCol);
@@ -186,12 +195,12 @@ class ProjectSyncListener {
             .collection(expTable)
             .doc(expId)
             .collection(stringDataTable)
-            .doc('data')
+            .doc(dataCol)
             .snapshots()
             .listen((stringSnap) async {
               if (stringSnap.exists) {
                 final stringData = stringSnap.data()!;
-                final String updatedBy = stringData[updatedByCol];
+                final String updatedBy = stringData[updatedByCol] ?? "";
 
                 if (updatedBy != uid) {
                   stringData.remove(updatedByCol);
@@ -209,8 +218,9 @@ class ProjectSyncListener {
             .collection(dataTable)
             .snapshots()
             .listen((sensorSnap) async {
-              for (final doc in sensorSnap.docChanges) {
-                final rawData = doc.doc.data();
+              for (final docChange in sensorSnap.docChanges) {
+                final doc = docChange.doc;
+                final rawData = doc.data();
 
                 // Verifica se o dado é nulo ou vazio antes de continuar
                 if (rawData == null || rawData.isEmpty) continue;
@@ -222,10 +232,15 @@ class ProjectSyncListener {
 
                 if (updatedBy != uid) {
                   data.remove(updatedByCol);
-                  await db.updateData(
-                    dataTable,
-                    data,
-                  ); // Atualiza o banco de dados
+                  switch (docChange.type) {
+                    case DocumentChangeType.added:
+                    case DocumentChangeType.modified:
+                      await db.updateData(dataTable, data);
+                      break;
+                    case DocumentChangeType.removed:
+                      await db.removeData(data[idCol]);
+                      break;
+                  }
                 }
               }
             });
