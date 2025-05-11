@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:pfc_app/data_view_widget.dart';
+import 'package:pfc_app/features/auth/data/repository_impl.dart';
 import 'package:pfc_app/features/auth/domain/user_entity.dart';
+import 'package:pfc_app/features/cloud/project_sync_service.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 
 class HomePage extends StatefulWidget {
@@ -14,12 +16,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late UserEntity currentUser;
-  final viewModel = GetIt.I<HomePageViewModel>();
+  late final ProjectSyncService _cloud;
+  late final HomePageViewModel viewModel;
+  final AuthRepositoryImpl _auth = GetIt.I<AuthRepositoryImpl>();
 
   @override
   void initState() {
-    currentUser = viewModel.currentUser!;
     super.initState();
+    currentUser = _auth.user!;
+    _cloud = GetIt.I<ProjectSyncService>(param1: currentUser.uid);
+    viewModel = GetIt.I<HomePageViewModel>(param1: _cloud);
   }
 
   @override
@@ -54,6 +60,12 @@ class _HomePageState extends State<HomePage> {
                       );
                     },
                     child: const Text('Ver Dados do Banco'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      viewModel.atualizar();
+                    },
+                    child: const Text('Atualizar'),
                   ),
                 ],
               ),
@@ -156,11 +168,25 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          viewModel.addNewProject();
-        },
-        child: const Icon(Icons.add),
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            heroTag: "btn1",
+            onPressed: () {
+              viewModel.addNewProject();
+            },
+            child: const Icon(Icons.add),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+            heroTag: "btn2",
+            onPressed: () {
+              viewModel.showPopUpDownloadProject();
+            },
+            child: const Icon(Icons.cloud_download_outlined),
+          ),
+        ],
       ),
     );
   }

@@ -39,6 +39,10 @@ class ReaderHPViewModel extends ChangeNotifier {
   List<ExpModel> experiments = [];
   ReaderModel get project => me;
 
+  void onDbNotifier() {
+    fetchDataFromDatabase();
+  }
+
   Future<void> fetchDataFromDatabase() async {
     final List<Map<String, dynamic>>? maps = await _db.getExperimentOfProject(
       me.id,

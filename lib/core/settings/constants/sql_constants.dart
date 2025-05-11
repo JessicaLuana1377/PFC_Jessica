@@ -26,3 +26,8 @@ const String biasCol = "bias";
 const String windowLengthCol = "windowLength";
 const String tauCol = "tau";
 const String calibrationIdCol = "calibrationId";
+
+// nuvem
+const String dataCol = "data";
+const String updatedByCol = "updatedBy";
+const String userCountCol = "userCount";

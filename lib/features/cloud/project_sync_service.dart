@@ -7,8 +7,13 @@ import 'package:pfc_app/features/database/db_manipulator.dart';
 class ProjectSyncService {
   final FirebaseFirestore firestore;
   final DBManipulator db;
+  final String uid;
 
-  ProjectSyncService({required this.db, required this.firestore});
+  ProjectSyncService({
+    required this.db,
+    required this.firestore,
+    required this.uid,
+  });
 
   Future<void> _updateInCloudFlag(Map<String, dynamic> project) async {
     project[inCloudCol] = 1;
@@ -33,7 +38,8 @@ class ProjectSyncService {
       final Map<String, dynamic> projectData =
           Map.from(project)
             ..remove(inCloudCol)
-            ..['userCount'] = 1;
+            ..[userCountCol] = 1
+            ..[updatedByCol] = uid;
 
       final projectRef = firestore.collection(projectsTable).doc(projectId);
 
@@ -48,21 +54,25 @@ class ProjectSyncService {
       });
 
       if (experiments != null) {
-        for (final exp in experiments) {
+        for (final expe in experiments) {
+          final Map<String, dynamic> exp = Map.from(expe);
           final expId = exp[idCol];
           final expRef = projectRef.collection(expTable).doc(expId);
+          exp[updatedByCol] = uid;
           await expRef.set(exp);
 
           final calibData = await db.getCalibrationData(exp[calibrationIdCol]);
           if (calibData != null) {
+            calibData[updatedByCol] = uid;
             await expRef
                 .collection(calibrationDataTable)
-                .doc('data')
+                .doc(dataCol)
                 .set(calibData);
           }
 
           final stringData = await db.getStringData(expId);
           if (stringData != null) {
+            stringData[updatedByCol] = uid;
             await expRef
                 .collection(stringDataTable)
                 .doc('data')
@@ -71,9 +81,10 @@ class ProjectSyncService {
 
           final sensorData = await db.getData(expId);
           if (sensorData != null) {
-            for (var d in sensorData) {
-              final dataId =
-                  d[idCol]; // ou o campo que você usa como identificador único
+            for (var ds in sensorData) {
+              final Map<String, dynamic> d = Map.from(ds);
+              final dataId = d[idCol];
+              d[updatedByCol] = uid;
               await expRef.collection(dataTable).doc(dataId).set(d);
             }
           }
@@ -105,7 +116,7 @@ class ProjectSyncService {
         return 1;
       }
 
-      final projectRef = firestore.collection('projects').doc(projectId);
+      final projectRef = firestore.collection(projectsTable).doc(projectId);
       final projectSnap = await projectRef.get();
 
       if (!projectSnap.exists) return 2;
@@ -115,25 +126,32 @@ class ProjectSyncService {
 
       final dataToInsert =
           Map<String, dynamic>.from(projectData)
-            ..remove('userCount')
-            ..['inCloud'] = true;
+            ..remove(userCountCol)
+            ..remove(updatedByCol)
+            ..[inCloudCol] = 1;
 
       await db.insertData(projectsTable, dataToInsert);
 
       final experimentsSnap = await projectRef.collection(expTable).get();
       for (final expDoc in experimentsSnap.docs) {
         final expId = expDoc.id;
-        await db.insertData(expTable, expDoc.data());
+        final data = expDoc.data();
+        data.remove(updatedByCol);
+        await db.insertData(expTable, data);
 
         final calibSnap =
             await projectRef
                 .collection(expTable)
                 .doc(expId)
                 .collection(calibrationDataTable)
-                .doc('data')
+                .doc(dataCol)
                 .get();
         if (calibSnap.exists) {
-          await db.insertData(calibrationDataTable, calibSnap.data()!);
+          final data = calibSnap.data();
+          if (data != null) {
+            data.remove(updatedByCol);
+            await db.insertData(calibrationDataTable, data);
+          }
         }
 
         final stringSnap =
@@ -141,10 +159,14 @@ class ProjectSyncService {
                 .collection(expTable)
                 .doc(expId)
                 .collection(stringDataTable)
-                .doc('data')
+                .doc(dataCol)
                 .get();
         if (stringSnap.exists) {
-          await db.insertData(stringDataTable, stringSnap.data()!);
+          final data = stringSnap.data();
+          if (data != null) {
+            data.remove(updatedByCol);
+            await db.insertData(stringDataTable, data);
+          }
         }
 
         final sensorSnap =
@@ -154,7 +176,9 @@ class ProjectSyncService {
                 .collection(dataTable)
                 .get();
         for (final d in sensorSnap.docs) {
-          await db.insertData(dataTable, d.data());
+          final data = d.data();
+          data.remove(updatedByCol);
+          await db.insertData(dataTable, data);
         }
       }
 

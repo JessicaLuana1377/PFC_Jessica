@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pfc_app/core/settings/constants/buttons.dart';
+import 'package:pfc_app/core/settings/constants/messages.dart';
+import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/core/settings/styled_widgets.dart';
 
 class PopUp {
@@ -141,5 +143,36 @@ class PopUp {
     );
 
     return selectedType == null ? null : types[selectedType!];
+  }
+
+  Future<String?> downloadProject({
+    required BuildContext context,
+    required TextEditingController controller,
+  }) async {
+    return showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text(msgDownloadId),
+          content: styledTextField(idCol, controller, false),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(null); // Cancela e retorna null
+              },
+              child: const Text(cancelButton),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(
+                  context,
+                ).pop(controller.text.trim()); // Retorna o texto
+              },
+              child: const Text(okButton),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

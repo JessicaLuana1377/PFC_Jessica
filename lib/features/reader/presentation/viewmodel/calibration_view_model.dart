@@ -37,7 +37,6 @@ class CalibrationViewModel extends ChangeNotifier {
   }) {
     xController.text = "0";
     yController.text = "0";
-    _db.addListener(onDbNotifier);
     fetchDataFromDatabase();
   }
 
@@ -62,10 +61,6 @@ class CalibrationViewModel extends ChangeNotifier {
     share.shareFile(data, me);
   }
 
-  void onDbNotifier() {
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     readingPeriod.cancel();
@@ -74,7 +69,6 @@ class CalibrationViewModel extends ChangeNotifier {
     taController.dispose();
     inputController.dispose();
     bleHandler.isReading = false;
-    _db.removeListener(onDbNotifier);
     super.dispose();
   }
 
@@ -213,9 +207,30 @@ class CalibrationViewModel extends ChangeNotifier {
     }
     return DataTable(
       columns: [
-        const DataColumn(label: Text("Horário")),
-        DataColumn(label: Text("X - Padrão (${me.xUnit})")),
-        DataColumn(label: Text("Y - Sensor (${me.yUnit})")),
+        const DataColumn(
+          label: Expanded(child: Text("Horário", softWrap: true)),
+        ),
+        DataColumn(
+          label: SizedBox(
+            width: 70,
+            child: Text(
+              "X - Padrão (${me.xUnit})",
+              softWrap: true,
+              maxLines: 3,
+              overflow: TextOverflow.visible,
+            ),
+          ),
+        ),
+        DataColumn(
+          label: SizedBox(
+            width: 60,
+            child: Text(
+              "Y - Sensor (${me.yUnit})",
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+          ),
+        ),
         const DataColumn(label: Text("Excluir")),
       ],
       rows:

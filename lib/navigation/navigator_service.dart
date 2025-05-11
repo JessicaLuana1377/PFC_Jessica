@@ -64,6 +64,17 @@ class NavigatorService {
     return type;
   }
 
+  Future<String?> showDownloadProjectPopUp(
+    TextEditingController controller,
+  ) async {
+    String? projectId = await popUp.downloadProject(
+      context: navigatorKey.currentState!.overlay!.context,
+      controller: controller,
+    );
+
+    return projectId;
+  }
+
   void snackMessage(String msg) {
     //TODO: usar
     ScaffoldMessenger.of(

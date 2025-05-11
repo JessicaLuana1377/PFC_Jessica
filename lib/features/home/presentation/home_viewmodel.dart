@@ -28,36 +28,45 @@ class HomePageViewModel extends ChangeNotifier {
   final NavigatorService navigator;
   final AuthViewModel _authViewModel;
   final DBManipulator _db;
-  final ProjectSyncService _cloud;
+  final ProjectSyncService cloud;
 
-  final FirebaseFirestore _firestore = GetIt.I<FirebaseFirestore>();
+  final FirebaseFirestore _firestore;
+  late final TextEditingController name;
+  late final TextEditingController idDownload;
 
-  late final TextEditingController controller;
+  final List<ProjectsEntity> localProjectList = [];
 
   HomePageViewModel(
     this._auth,
     this.navigator,
     this._authViewModel,
     this._db,
-    this._cloud,
-  ) {
-    controller = TextEditingController();
+    this._firestore, {
+    required this.cloud,
+  }) {
+    name = TextEditingController();
+    idDownload = TextEditingController();
 
     fetchDataFromDatabase();
   }
-
-  final List<ProjectsEntity> localProjectList = [];
   final List<ProjectSyncListener> projectListeners = [];
 
   UserEntity? get currentUser => _auth.user;
 
   @override
   void dispose() {
-    controller.dispose();
+    name.dispose();
+    idDownload.dispose();
     for (var project in projectListeners) {
       project.dispose();
     }
     super.dispose();
+  }
+
+  void atualizar() {
+    //TODO: apagar
+    fetchDataFromDatabase();
+    notifyListeners();
   }
 
   void startListeners() {
@@ -71,16 +80,29 @@ class HomePageViewModel extends ChangeNotifier {
           db: _db,
           projectId: project.id,
           firestore: _firestore,
+          uid: _auth.uid,
         );
         projectListeners.add(projectListener);
       }
     }
   }
 
+  Future<void> downloadFromCloud() async {
+    if (idDownload.text.isNotEmpty) {
+      int result = await cloud.downloadProjectFromCloud(idDownload.text);
+      if (result > 0) {
+        navigator.showErrorPopUp(cloud.getDownloadMsg(result), titleError);
+      } else {
+        fetchDataFromDatabase();
+      }
+    }
+    idDownload.clear();
+  }
+
   Future<void> addToCloud(ProjectsEntity item) async {
-    int ans = await _cloud.uploadProjectToCloud(item.id);
+    int ans = await cloud.uploadProjectToCloud(item.id);
     if (ans > 0) {
-      navigator.showErrorPopUp(_cloud.getUploadMsg(ans), titleError);
+      navigator.showErrorPopUp(cloud.getUploadMsg(ans), titleError);
     } else {
       item.inCloud = true;
       _db.updateData(projectsTable, item.toMap());
@@ -99,9 +121,9 @@ class HomePageViewModel extends ChangeNotifier {
     if (result == false) return;
 
     if (item.inCloud) {
-      int ans = await _cloud.removeProjectFromCloud(item.id);
+      int ans = await cloud.removeProjectFromCloud(item.id);
       if (ans > 0) {
-        navigator.showErrorPopUp(_cloud.getRemoveMsg(ans), titleError);
+        navigator.showErrorPopUp(cloud.getRemoveMsg(ans), titleError);
         return;
       }
     }
@@ -109,23 +131,26 @@ class HomePageViewModel extends ChangeNotifier {
     await fetchDataFromDatabase();
   }
 
+  Future<void> showPopUpDownloadProject() async {
+    String? id = await navigator.showDownloadProjectPopUp(idDownload);
+    if (id == null) return;
+    downloadFromCloud();
+  }
+
   Future<void> addNewProject() async {
-    String? type = await navigator.showAddProjectPopUp(
-      controller,
-      projectTypes,
-    );
+    String? type = await navigator.showAddProjectPopUp(name, projectTypes);
     if (type == null) return;
     String id = const Uuid().v1();
 
     ReaderModel temp = ReaderModel(
       id: id,
-      name: controller.text,
+      name: name.text,
       type: type,
       inCloud: false,
       createdOn: DateTime.now(),
     );
 
-    controller.clear();
+    name.clear();
 
     await _db.insertData(projectsTable, temp.toMap());
     fetchDataFromDatabase();
@@ -140,7 +165,7 @@ class HomePageViewModel extends ChangeNotifier {
     if (result == true) {
       for (final project in localProjectList) {
         if (project.inCloud) {
-          _cloud.removeProjectFromCloud(project.id);
+          cloud.removeProjectFromCloud(project.id);
         }
       }
       _db.removeAll();
@@ -163,12 +188,14 @@ class HomePageViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchDataFromDatabase() async {
+    localProjectList.clear();
+
     final List<Map<String, dynamic>>? maps = await _db.getProjects();
     if (maps == null) {
+      notifyListeners();
       return;
     }
 
-    localProjectList.clear();
     localProjectList.addAll(
       maps.map((map) => ProjectsEntity.fromMap(map)).toList(),
     );

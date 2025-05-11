@@ -87,11 +87,19 @@ void setup() {
       getIt(),
     ),
   );
-  getIt.registerSingleton<ProjectSyncService>(
-    ProjectSyncService(db: getIt(), firestore: getIt()),
+  getIt.registerFactoryParam<ProjectSyncService, String, void>(
+    (String uid, _) =>
+        ProjectSyncService(db: getIt(), firestore: getIt(), uid: uid),
   );
   getIt.registerSingleton<AuthViewModel>(AuthViewModel(getIt(), getIt()));
-  getIt.registerSingleton<HomePageViewModel>(
-    HomePageViewModel(getIt(), getIt(), getIt(), getIt(), getIt()),
+  getIt.registerCachedFactoryParam<HomePageViewModel, ProjectSyncService, void>(
+    (ProjectSyncService cloud, _) => HomePageViewModel(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      cloud: cloud,
+    ),
   );
 }

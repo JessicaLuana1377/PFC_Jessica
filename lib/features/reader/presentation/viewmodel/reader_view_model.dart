@@ -39,13 +39,11 @@ class ReaderViewModel extends ChangeNotifier {
     required this.me,
     required this.dataSyncService,
   }) {
-    _db.addListener(onDbNotifier);
     fetchDataFromDatabase();
   }
 
   @override
   void dispose() {
-    _db.removeListener(onDbNotifier);
     super.dispose();
     xController.dispose();
     yController.dispose();
@@ -79,10 +77,6 @@ class ReaderViewModel extends ChangeNotifier {
   void shareFile() {
     List<ValueModel> data = chart.chartData;
     share.shareFile(data, me);
-  }
-
-  void onDbNotifier() {
-    notifyListeners();
   }
 
   Future<void> retry() async {
@@ -318,10 +312,30 @@ class ReaderViewModel extends ChangeNotifier {
       return const Center(child: Text("Nenhum dado."));
     }
     return DataTable(
+      columnSpacing: 12.0,
       columns: [
-        const DataColumn(label: Text("Horário")),
-        DataColumn(label: Text("Valor calibrado(${me.xUnit})")),
-        DataColumn(label: Text("Valor medido(${me.yUnit})")),
+        const DataColumn(label: Text("Horário", softWrap: true)),
+        DataColumn(
+          label: SizedBox(
+            width: 70,
+            child: Text(
+              "Valor calibrado (${me.xUnit})",
+              softWrap: true,
+              maxLines: 3,
+              overflow: TextOverflow.visible,
+            ),
+          ),
+        ),
+        DataColumn(
+          label: SizedBox(
+            width: 60,
+            child: Text(
+              "Valor medido (${me.yUnit})",
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+          ),
+        ),
         const DataColumn(label: Text("Excluir")),
       ],
       rows:

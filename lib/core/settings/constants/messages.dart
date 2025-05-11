@@ -9,3 +9,4 @@ const msgConfirmation = "Confirmação";
 const msgNoCalibrationEquationInExp =
     "Este experimento não possui nenhum dado salvo";
 const titleError = "Erro";
+const msgDownloadId = "Insira o ID do projeto desejado";

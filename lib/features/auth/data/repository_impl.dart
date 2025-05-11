@@ -35,6 +35,8 @@ class AuthRepositoryImpl implements AuthRepository {
     });
   }
 
+  String get uid => _auth.currentUser!.uid;
+
   late AuthStatus status;
   final StreamController<AuthStatus> _controller =
       StreamController<AuthStatus>();
