@@ -117,6 +117,12 @@ class ProjectSyncService {
       }
 
       final projectRef = firestore.collection(projectsTable).doc(projectId);
+
+      await projectRef.update({
+        userCountCol: FieldValue.increment(1),
+        updatedByCol: uid, // Mantém registro de quem fez a atualização
+      });
+
       final projectSnap = await projectRef.get();
 
       if (!projectSnap.exists) return 2;

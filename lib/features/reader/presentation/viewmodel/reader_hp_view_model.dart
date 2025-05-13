@@ -90,8 +90,10 @@ class ReaderHPViewModel extends ChangeNotifier {
 
     await _db.insertData(expTable, temp.toMap());
 
+    log("antes do if", name: "reader");
     if (me.inCloud) {
-      await dataSyncService.addExp(temp.id);
+      log("entrou no if", name: "reader");
+      await dataSyncService.addExp(id);
     }
     fetchDataFromDatabase();
   }

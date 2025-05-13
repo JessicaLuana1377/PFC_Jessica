@@ -72,19 +72,27 @@ class CalibrationViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  void retry() {
+  Future<void> retry() async {
     chart.clear();
+
+    final List<Map<String, dynamic>>? data = await _db.getData(me.id);
+    if (data != null) {
+      for (var item in data) {
+        await dataSyncService.removeData(item[idCol]);
+      }
+    }
+
     _db.removeAllDataFrom(expIdCol, me.id);
     notifyListeners();
   }
 
-  void updateNames(
+  Future<void> updateNames(
     String title,
     String xLabel,
     String yLabel,
     String xUnit,
     String yUnit,
-  ) {
+  ) async {
     me.xUnit = xUnit;
     me.yUnit = yUnit;
 
@@ -102,9 +110,11 @@ class CalibrationViewModel extends ChangeNotifier {
     notifyListeners();
     _db.updateData(expTable, me.toMap());
     _db.updateData(stringDataTable, temp);
+    await dataSyncService.uptadeExp(xUnit: me.xUnit, yUnit: me.yUnit);
+    await dataSyncService.updateStringData(me.id);
   }
 
-  void saveCalibrationData() {
+  Future<void> saveCalibrationData() async {
     Map<String, String> temp = {
       idCol: me.id,
       typeCol: chart.calibration.type,
@@ -114,7 +124,10 @@ class CalibrationViewModel extends ChangeNotifier {
       windowLengthCol: chart.calibration.parameters.windowLength.toString(),
     };
 
-    _db.updateData(calibrationDataTable, temp);
+    await _db.updateData(calibrationDataTable, temp);
+    if (temp[idCol] != null) {
+      await dataSyncService.updateCalibrationData(temp[idCol]!);
+    }
   }
 
   void addInput() {
@@ -170,7 +183,7 @@ class CalibrationViewModel extends ChangeNotifier {
     return index;
   }
 
-  void addData() {
+  Future<void> addData() async {
     ValueModel temp;
 
     if (chart.calibration.type == dynamicCal) {
@@ -192,11 +205,15 @@ class CalibrationViewModel extends ChangeNotifier {
     }
     log("yValue: ${temp.yValue}, xValue: ${temp.xValue}");
 
-    _db.insertData(dataTable, temp.toMap());
+    await _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp);
+    await dataSyncService.addData(temp.id);
+
+    notifyListeners();
   }
 
   Future<void> removeData(ValueModel item) async {
+    await dataSyncService.removeData(item.id);
     await _db.removeData(item.id);
     chart.removePoint(item);
     notifyListeners();

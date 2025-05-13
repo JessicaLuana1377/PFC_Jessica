@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:pfc_app/features/database/db_manipulator.dart';
@@ -11,6 +13,8 @@ class DataSyncService {
   DataSyncService(this._db, this._firestore, this.projectId, this.expId);
 
   Future<int> addData(String id) async {
+    log("addData", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -38,6 +42,8 @@ class DataSyncService {
   }
 
   Future<int> removeData(String id) async {
+    log("removeData", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -59,6 +65,8 @@ class DataSyncService {
   }
 
   Future<int> uptadeData(String id) async {
+    log("uptadeData", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -86,20 +94,28 @@ class DataSyncService {
   }
 
   Future<int> addExp(String id) async {
+    log("addExp", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
+    log("incloud: $inCloud", name: "DataSync");
     if (!inCloud) {
+      log("if incloud", name: "DataSync");
       return 1;
     }
     try {
-      final exp = await _db.getExperiment(id);
+      final data = await _db.getExperiment(id);
+      final exp = data.firstWhere((d) => d[idCol] == id, orElse: () => {});
+      log("data: $data", name: "DataSync");
+
       if (exp.isEmpty) return 1;
+      log("exp is not empty", name: "DataSync");
 
       await _firestore
           .collection(projectsTable)
           .doc(projectId)
           .collection(expTable)
           .doc(id)
-          .set(exp.first);
+          .set(exp);
       return 0;
     } catch (e) {
       print('Erro ao adicionar experimento $id: $e');
@@ -108,6 +124,8 @@ class DataSyncService {
   }
 
   Future<int> removeExp(String id) async {
+    log("removeExp", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -141,6 +159,8 @@ class DataSyncService {
     String? yUnit,
     String? calibrationId,
   }) async {
+    log("uptadeExp", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -167,6 +187,8 @@ class DataSyncService {
   }
 
   Future<int> updateCalibrationData(String id) async {
+    log("updateCalibrationData", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;
@@ -191,6 +213,8 @@ class DataSyncService {
   }
 
   Future<int> updateStringData(String id) async {
+    log("updateStringData", name: "DataSync");
+
     final inCloud = await _db.projectInCloud(projectId);
     if (!inCloud) {
       return 1;

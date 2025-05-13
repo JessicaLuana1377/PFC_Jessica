@@ -50,21 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBzSoXYReEU9_itHPtwDHvGqOcUVaQRFq8',
-    appId: '1:171354400284:android:fbd135a42a16f9ef8d21d9',
-    messagingSenderId: '171354400284',
-    projectId: 'pfc-app-448c5',
-    storageBucket: 'pfc-app-448c5.firebasestorage.app',
+    apiKey: 'AIzaSyBOXJIta5KoguFkDKkwrlUkWrrDQOis8o8',
+    appId: '1:1046043485163:android:7b079766ae08ca5221afae',
+    messagingSenderId: '1046043485163',
+    projectId: 'sensores-5d5a1',
+    storageBucket: 'sensores-5d5a1.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCqmwFmgYyAKsm8Mm3tgsq_AvD7BxnQYV4',
-    appId: '1:171354400284:ios:21d79ca22798a8738d21d9',
-    messagingSenderId: '171354400284',
-    projectId: 'pfc-app-448c5',
-    storageBucket: 'pfc-app-448c5.firebasestorage.app',
-    androidClientId: '171354400284-357edge6rk0ll1t2aobugh7vi2q3hre8.apps.googleusercontent.com',
-    iosClientId: '171354400284-4pgt7eb3k1pqj9a90iua14bn4t4o36gt.apps.googleusercontent.com',
+    apiKey: 'AIzaSyDmnDNnlxwIHXGPJsQQjyIJDk5N1NwALxo',
+    appId: '1:1046043485163:ios:de5e75c32f40ecf321afae',
+    messagingSenderId: '1046043485163',
+    projectId: 'sensores-5d5a1',
+    storageBucket: 'sensores-5d5a1.firebasestorage.app',
     iosBundleId: 'com.example.pfcApp',
   );
 

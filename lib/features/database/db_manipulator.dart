@@ -1,7 +1,4 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants/experiment_types.dart';
 import 'package:pfc_app/core/settings/constants/sql_constants.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -139,11 +136,6 @@ class DBManipulator extends ChangeNotifier {
 
     await db.insert(table, map);
 
-    if (table == projectsTable) {
-      getProjects();
-    } else if (table == expTable) {
-      getExperimentOfProject(map[projectIdCol]);
-    }
     notifyListeners();
   }
 
@@ -236,8 +228,8 @@ class DBManipulator extends ChangeNotifier {
 
     List<Map<String, dynamic>> result = await db.query(
       expTable,
-      where: '$idCol = ? AND $typeCol = ?',
-      whereArgs: [id, readerTypes[1]],
+      where: '$idCol = ?',
+      whereArgs: [id],
     );
     return result;
   }

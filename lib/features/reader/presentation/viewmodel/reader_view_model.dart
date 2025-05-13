@@ -388,6 +388,8 @@ class ReaderViewModel extends ChangeNotifier {
     await _db.insertData(dataTable, temp.toMap());
     chart.addPoint(temp, addInCalibration: false);
     await dataSyncService.addData(temp.id);
+
+    notifyListeners();
   }
 
   Future<void> removeData(ValueModel item) async {
