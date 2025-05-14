@@ -35,8 +35,8 @@ class CalibrationViewModel extends ChangeNotifier {
     required this.me,
     required this.dataSyncService,
   }) {
-    xController.text = "0";
-    yController.text = "0";
+    // xController.text = "0";
+    // yController.text = "0";
     fetchDataFromDatabase();
   }
 

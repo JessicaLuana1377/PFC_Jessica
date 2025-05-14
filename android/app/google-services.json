@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1046043485163",
+    "project_id": "sensores-5d5a1",
+    "storage_bucket": "sensores-5d5a1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1046043485163:android:7b079766ae08ca5221afae",
+        "android_client_info": {
+          "package_name": "com.ufmg_jessica.pfc_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1046043485163-hn0n59ar8e049slnu2qkgh6jsjq86eks.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ufmg_jessica.pfc_app",
+            "certificate_hash": "bfc3bf6c56f2c539e419b04b66135d476593b523"
+          }
+        },
+        {
+          "client_id": "1046043485163-2d26l25m8k927hcabc4543vvu5uet8kg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOXJIta5KoguFkDKkwrlUkWrrDQOis8o8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1046043485163-2d26l25m8k927hcabc4543vvu5uet8kg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1046043485163-qh996fftem2q23dcvhe3tnhihe1u10v0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.pfcApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -13,4 +13,7 @@ const String routeReaderTablePage = "/readertablepage";
 const String routeCalHomePage = "/calhomepage";
 const String routeCalChartPage = "/calchartpage";
 const String routeCalTablePage = "/caltablepage";
+const String routeBufferHomePage = "/bufferhomepage";
+const String routeBufferChartPage = "/bufferchartpage";
+const String routeBufferTablePage = "/buffertablepage";
 const String routeScanPage = "/scanpage";

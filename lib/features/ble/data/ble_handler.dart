@@ -201,13 +201,15 @@ class BleHandler extends ChangeNotifier {
     }
   }
 
-  Future<int> writeCharacteristic(
+  Future<r.Result<String, String>> writeCharacteristic(
     String deviceId,
-    Uuid serviceUuid,
-    Uuid characteristicUuid,
+    String serviceUuidString,
+    String characteristicUuidString,
     String msg,
   ) async {
     try {
+      Uuid serviceUuid = Uuid.parse(serviceUuidString);
+      Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
       // Verifica as propriedades da característica
       await _ble.discoverAllServices(deviceId);
       final services = await _ble.getDiscoveredServices(deviceId);
@@ -223,20 +225,23 @@ class BleHandler extends ChangeNotifier {
                 deviceId: deviceId,
               );
 
+              log("escrevendo a mensagem", name: "bleHandler - write");
               await _ble.writeCharacteristicWithResponse(
                 characteristic,
                 value: msg.codeUnits,
               );
-              return 0;
+              return r.Success("Success");
             } else if (characteristic.id == characteristicUuid) {
-              return 4;
+              return r.Failure(getRWMsg(4));
             }
           }
         }
       }
 
-      if (!services.any((service) => service.id == serviceUuid)) return 1;
-      return 2;
+      if (!services.any((service) => service.id == serviceUuid)) {
+        return r.Failure(getRWMsg(1));
+      }
+      return r.Failure(getRWMsg(2));
     } catch (e) {
       throw Exception("Erro ao escrever característica: $e");
     }

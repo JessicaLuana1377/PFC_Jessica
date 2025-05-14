@@ -68,8 +68,10 @@ class ReaderHPViewModel extends ChangeNotifier {
     ReaderExpsArgs args = ReaderExpsArgs(exp, dataSyncService);
     if (exp.type == readerTypes[1]) {
       navigator.navigateToPushNamedWithArgs(routeCalHomePage, args);
-    } else {
+    } else if (exp.type == readerTypes[0]) {
       navigator.navigateToPushNamedWithArgs(routeReaderHomePage, args);
+    } else {
+      navigator.navigateToPushNamedWithArgs(routeBufferHomePage, args);
     }
   }
 

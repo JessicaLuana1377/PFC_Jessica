@@ -463,6 +463,7 @@ class ReaderViewModel extends ChangeNotifier {
   }
 
   void refresh() {
-    notifyListeners();
+    // todo: remover esta função
+    fetchDataFromDatabase();
   }
 }

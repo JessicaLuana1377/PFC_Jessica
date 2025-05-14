@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pfc_app/core/settings/constants/settings.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 
 class CalibrationTablePage extends StatefulWidget {

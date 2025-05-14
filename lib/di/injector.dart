@@ -15,6 +15,7 @@ import 'package:pfc_app/features/home/data/reader_model.dart';
 import 'package:pfc_app/features/home/domain/projects_entity.dart';
 import 'package:pfc_app/features/home/presentation/home_viewmodel.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
+import 'package:pfc_app/features/reader/presentation/viewmodel/buffer_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/calibration_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_hp_view_model.dart';
 import 'package:pfc_app/features/reader/presentation/viewmodel/reader_view_model.dart';
@@ -44,6 +45,17 @@ void setup() {
     () => CalibrationCartesianChart(getIt()),
   );
 
+  getIt.registerCachedFactoryParam<BufferViewModel, ExpModel, DataSyncService>(
+    (ExpModel exp, DataSyncService sync) => BufferViewModel(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      me: exp,
+      dataSyncService: sync,
+    ),
+  );
   getIt.registerFactoryParam<CalibrationViewModel, ExpModel, DataSyncService>(
     (ExpModel exp, DataSyncService sync) => CalibrationViewModel(
       getIt(),

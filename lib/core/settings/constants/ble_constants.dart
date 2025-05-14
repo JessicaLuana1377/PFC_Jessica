@@ -14,8 +14,7 @@ const String locationDisabled =
 const String unknownError =
     'Erro desconhecido, reinicie o aplicativo. Se o problema '
     'persistir, reinstale.';
-const String noDeviceConnected =
-    "Para iniciar a leitura, conecte em algum dispositivo";
+const String noDeviceConnected = "Conecte em algum dispositivo para iniciar";
 const String msgDeviceConnected = 'Dispositivo conectado.';
 const String deviceDisconnected = 'Dispositivo desconectado.';
 const String serviceNotFound = 'Serviço não encontrado';
