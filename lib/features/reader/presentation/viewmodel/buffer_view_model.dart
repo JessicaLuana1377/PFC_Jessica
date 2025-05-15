@@ -14,6 +14,8 @@ import 'package:pfc_app/features/database/db_manipulator.dart';
 import 'package:pfc_app/features/reader/data/calibration_parameters.dart';
 import 'package:pfc_app/features/reader/data/dual_value_model.dart';
 import 'package:pfc_app/features/reader/data/exp_model.dart';
+import 'package:pfc_app/features/reader/domain/buffered_data.dart';
+import 'package:pfc_app/features/reader/domain/data_value_entity.dart';
 import 'package:pfc_app/features/share/share.dart';
 import 'package:pfc_app/navigation/navigator_service.dart';
 import 'package:uuid/uuid.dart' as key;
@@ -42,6 +44,8 @@ class BufferViewModel extends ChangeNotifier {
   // todo: colocar os valores corretos
   final String _serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
   final String _characteristicUuid = "5c4f2731-41a4-4ce5-b689-716c18cde182";
+  final String _bufferCharacteristicUuid =
+      "e2c7c759-cfc1-494d-b87c-72999539b34a";
 
   bool addCalibration = false;
   bool showEditingFields = false;
@@ -345,34 +349,38 @@ class BufferViewModel extends ChangeNotifier {
     navigator.showErrorPopUp(noDeviceConnected, titleError);
   }
 
-  void startReading() {
+  Future<void> startReading() async {
     if (bleHandler.connectionStatus == bleDisconnected) {
       navigator.showErrorPopUp(noDeviceConnected, titleError);
       return;
     }
-    bleHandler.isReading = true;
-    notifyListeners();
-    // readingPeriod = Timer.periodic(
-    //   Duration(milliseconds: (chart.ta * 1000).toInt()),
-    //   ((timer) async {
-    //     Result<String, String> result = await bleHandler.readCharacteristic(
-    //       deviceConnected,
-    //       _serviceUuid,
-    //       _characteristicUuid,
-    //     );
-    //     if (result is Success) {
-    //       String? value = result.getOrNull();
-    //       double readValue = double.parse(value ?? "0");
-    //       if (chart.calibration.type == dynamicCal) {
-    //         addData(readValue);
-    //       }
-    //       notifyListeners();
-    //     } else {
-    //       String? msg = result.getFailureOrNull();
-    //       navigator.showErrorPopUp(msg!, titleError);
-    //     }
-    //   }),
-    // );
+    r.Result<List<BufferedData>, String> result = await bleHandler
+        .readBufferCharacteristic(
+          deviceConnected,
+          _serviceUuid,
+          _bufferCharacteristicUuid,
+        );
+
+    if (result is r.Failure) {
+      navigator.showErrorPopUp(
+        result.getFailureOrNull() ?? unknownError,
+        titleError,
+      );
+      return;
+    } else {
+      List<BufferedData> data = result.getOrNull() ?? [];
+
+      if (data.isEmpty) {
+        navigator.showErrorPopUp(emptyData, titleError);
+        return;
+      } else {
+        for (int i = 0; i < data.length; i++) {
+          await addData(data[i]);
+        }
+
+        notifyListeners();
+      }
+    }
   }
 
   Widget makeTable() {
@@ -431,32 +439,33 @@ class BufferViewModel extends ChangeNotifier {
     navigator.navigateToPushNamed(route);
   }
 
-  Future<void> addData(double value) async {
+  Future<void> addData(BufferedData data) async {
     ValueModel temp;
+    DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(
+      data.timestamp * 1000,
+    );
 
     if (calibrationSelected) {
       temp = ValueModel(
         id: const key.Uuid().v1(),
         expId: me.id,
-        time: DateTime.now(),
-        xValue: chart.calibration.applying(value, ta: chart.ta),
-        yValue: value,
+        time: dateTime,
+        xValue: chart.calibration.applying(data.value, ta: chart.ta),
+        yValue: data.value,
       );
     } else {
       temp = ValueModel(
         id: const key.Uuid().v1(),
         expId: me.id,
-        time: DateTime.now(),
+        time: dateTime,
         xValue: 0,
-        yValue: value,
+        yValue: data.value,
       );
     }
 
-    await _db.insertData(dataTable, temp.toMap());
+    await _db.insertData(dataTable, temp.toMap(), notity: false);
     chart.addPoint(temp, addInCalibration: false);
     await dataSyncService.addData(temp.id);
-
-    notifyListeners();
   }
 
   Future<void> removeData(ValueModel item) async {

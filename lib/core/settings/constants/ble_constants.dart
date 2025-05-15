@@ -14,13 +14,15 @@ const String locationDisabled =
 const String unknownError =
     'Erro desconhecido, reinicie o aplicativo. Se o problema '
     'persistir, reinstale.';
-const String noDeviceConnected = "Conecte em algum dispositivo para iniciar";
+const String corruptedData = "Dados corrompidos: tamanho inválido.";
+const String emptyData = "Nenhum dado encontrado.";
+const String noDeviceConnected = "Conecte em algum dispositivo para iniciar.";
 const String msgDeviceConnected = 'Dispositivo conectado.';
 const String deviceDisconnected = 'Dispositivo desconectado.';
-const String serviceNotFound = 'Serviço não encontrado';
-const String characteristicNotFound = 'Caracteristica não encontrada';
-const String characteristicNotReadable = 'Caracteristica não permite leitura';
-const String characteristicNotWritable = 'Caracteristica não permite escrita';
+const String serviceNotFound = 'Serviço não encontrado.';
+const String characteristicNotFound = 'Caracteristica não encontrada.';
+const String characteristicNotReadable = 'Caracteristica não permite leitura.';
+const String characteristicNotWritable = 'Caracteristica não permite escrita.';
 
 // Ble conection status
 const String bleConnected = "Conectado";

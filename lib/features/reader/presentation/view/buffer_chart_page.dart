@@ -154,7 +154,7 @@ class _BufferChartPageState extends State<BufferChartPage> {
                         children: [
                           ElevatedButton(
                             onPressed: () {
-                              //todo: função para ler buffer
+                              viewModel.startReading();
                             },
                             child: const Text("Ler buffer"),
                           ),

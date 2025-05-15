@@ -130,13 +130,19 @@ class DBManipulator extends ChangeNotifier {
     return null;
   }
 
-  Future<void> insertData(String table, Map<String, dynamic> map) async {
+  Future<void> insertData(
+    String table,
+    Map<String, dynamic> map, {
+    bool notity = true,
+  }) async {
     //log("insertData", name: "db_manipulator");
     db = await DB.instance.database;
 
     await db.insert(table, map);
 
-    notifyListeners();
+    if (notity) {
+      notifyListeners();
+    }
   }
 
   Future<void> removeData(String id) async {

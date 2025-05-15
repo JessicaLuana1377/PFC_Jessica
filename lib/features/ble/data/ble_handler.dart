@@ -6,6 +6,7 @@ import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:pfc_app/core/settings/constants/ble_constants.dart';
 import 'package:pfc_app/core/utils/result.dart' as r;
+import 'package:pfc_app/features/reader/domain/buffered_data.dart';
 
 class BleHandler extends ChangeNotifier {
   final FlutterReactiveBle _ble;
@@ -201,6 +202,67 @@ class BleHandler extends ChangeNotifier {
     }
   }
 
+  // Função para ler uma característica BLE
+  Future<r.Result<List<BufferedData>, String>> readBufferCharacteristic(
+    String deviceId,
+    String serviceUuidString,
+    String characteristicUuidString,
+  ) async {
+    try {
+      //log("readcharacteristic", name: "BLE");
+      // Verifica as propriedades da característica
+      Uuid serviceUuid = Uuid.parse(serviceUuidString);
+      Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
+
+      await _ble.discoverAllServices(deviceId);
+      final services = await _ble.getDiscoveredServices(deviceId);
+      for (var service in services) {
+        if (service.id == serviceUuid) {
+          for (var characteristic in service.characteristics) {
+            if (characteristic.id == characteristicUuid &&
+                characteristic.isReadable) {
+              final characteristic = QualifiedCharacteristic(
+                serviceId: service.id,
+                characteristicId: characteristicUuid,
+                deviceId: deviceId,
+              );
+
+              List<BufferedData> data = [];
+              List<int> response = await _ble.readCharacteristic(
+                characteristic,
+              );
+
+              while (response.isNotEmpty) {
+                try {
+                  final bufferedData = await convertToBufferData(
+                    data: response,
+                  );
+                  data.addAll(bufferedData);
+                } catch (e) {
+                  // return r.Failure(corruptedData);
+                  log(e.toString(), name: "Leituuuuuuuuuuuta");
+                  return r.Failure(e.toString());
+                }
+                response = await _ble.readCharacteristic(characteristic);
+              }
+
+              //log("Resposta do read: ${response.toString()}", name: "BLE");
+              return r.Success(data);
+            } else if (characteristic.id == characteristicUuid) {
+              return r.Failure(getRWMsg(3));
+            }
+          }
+        }
+      }
+      if (!services.any((service) => service.id == serviceUuid)) {
+        return r.Failure(getRWMsg(5));
+      }
+      return r.Failure(getRWMsg(2));
+    } catch (e) {
+      throw Exception("Erro ao ler característica: $e");
+    }
+  }
+
   Future<r.Result<String, String>> writeCharacteristic(
     String deviceId,
     String serviceUuidString,
@@ -285,5 +347,46 @@ class BleHandler extends ChangeNotifier {
       default:
         return "Error";
     }
+  }
+
+  Future<List<BufferedData>> convertToBufferData({
+    required List<int> data,
+  }) async {
+    if (data.isEmpty) {
+      // Nenhum dado no buffer
+      return [];
+    }
+
+    const int entrySize = 8; // 4 bytes float + 4 bytes timestamp
+    // if (data.length % entrySize != 0) {
+    //   throw Exception(corruptedData);
+    // }
+
+    List<BufferedData> buffer = [];
+
+    for (int i = 0; i < data.length; i += entrySize) {
+      final valueBytes = data.sublist(i, i + 4);
+      final timestampBytes = data.sublist(i + 4, i + 8);
+
+      final value = _bytesToFloat32(valueBytes);
+      final timestamp = _bytesToInt32(timestampBytes);
+
+      buffer.add(BufferedData(value, timestamp));
+    }
+
+    return buffer;
+  }
+
+  double _bytesToFloat32(List<int> bytes) {
+    final byteData = ByteData.sublistView(Uint8List.fromList(bytes));
+    return byteData.getFloat32(
+      0,
+      Endian.little,
+    ); // use big se ESP usar big endian
+  }
+
+  int _bytesToInt32(List<int> bytes) {
+    final byteData = ByteData.sublistView(Uint8List.fromList(bytes));
+    return byteData.getInt32(0, Endian.little); // idem
   }
 }
