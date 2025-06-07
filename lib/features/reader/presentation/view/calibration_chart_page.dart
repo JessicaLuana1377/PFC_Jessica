@@ -158,7 +158,7 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                               },
                               child: const Text("Recomeçar"),
                             ),
-                          if (viewModel.type != dynamicCal) ...[
+                          if (viewModel.type != dynamicCal)
                             ElevatedButton(
                               onPressed: () {
                                 if (viewModel.xController.text.isNotEmpty &&
@@ -169,36 +169,37 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
                               },
                               child: const Text("Adicionar"),
                             ),
-                            Container(
-                              margin: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: Theme.of(context).primaryColor,
-                                  width: 2,
-                                ), // Borda azul
-                                borderRadius: BorderRadius.circular(
-                                  10,
-                                ), // Cantos arredondados
-                              ),
-                              width: 200,
-                              child: CheckboxListTile(
-                                title: const Text("Manual"),
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                value: viewModel.isManual,
-                                onChanged: (value) {
-                                  setState(() {
-                                    viewModel.isManual = value ?? false;
-                                  });
-                                },
-                                activeColor: Theme.of(context).primaryColor,
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 15),
-                      Text("Taxa de atualização(s): ${viewModel.ta}"),
+                      if (viewModel.type != dynamicCal)
+                        Container(
+                          margin: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Theme.of(context).primaryColor,
+                              width: 2,
+                            ), // Borda azul
+                            borderRadius: BorderRadius.circular(
+                              10,
+                            ), // Cantos arredondados
+                          ),
+                          width: 200,
+                          child: CheckboxListTile(
+                            title: const Text("Manual"),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: viewModel.isManual,
+                            onChanged: (value) {
+                              setState(() {
+                                viewModel.isManual = value ?? false;
+                              });
+                            },
+                            activeColor: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                      Text(
+                        "Taxa de atualização(s): ${viewModel.ta.toStringAsFixed(5)}",
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -301,14 +302,14 @@ class _CalibrationChartPageState extends State<CalibrationChartPage> {
             ],
           ),
           const SizedBox(height: 15),
+          makeCalibrationEquation(
+            type,
+            viewModel.chart.calibration.parameters,
+            action: _functionDouble,
+          ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              makeCalibrationEquation(
-                type,
-                viewModel.chart.calibration.parameters,
-                action: _functionDouble,
-              ),
               ElevatedButton(
                 onPressed: () {
                   viewModel.calculate();

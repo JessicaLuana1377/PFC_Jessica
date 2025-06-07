@@ -23,38 +23,40 @@ class _ReaderTablePageState extends State<ReaderTablePage> {
     return Scaffold(
       appBar: AppBar(title: Text(viewModel.me.name)),
       body: SingleChildScrollView(
-        scrollDirection: Axis.vertical,
-        child: Container(
-          height: MediaQuery.of(context).size.height - 150,
-          padding: const EdgeInsets.all(15.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 15),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: viewModel,
-                  builder: (context, child) {
-                    return SizedBox(
-                      width: MediaQuery.of(context).size.width,
-                      height: MediaQuery.of(context).size.height * 0.0,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: viewModel.makeTable(),
-                      ),
-                    );
-                  },
+        scrollDirection: Axis.horizontal,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.vertical,
+          child: Container(
+            height: MediaQuery.of(context).size.height - 200,
+            padding: const EdgeInsets.all(15.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 15),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: viewModel,
+                    builder: (context, child) {
+                      return SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.8,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.vertical,
+                          child: viewModel.makeTable(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () {
-                  viewModel.shareFile();
-                },
-                child: const Text("Baixar CSV"),
-              ),
-            ],
+                const SizedBox(height: 15),
+                ElevatedButton(
+                  onPressed: () {
+                    viewModel.shareFile();
+                  },
+                  child: const Text("Compartilhar CSV"),
+                ),
+              ],
+            ),
           ),
         ),
       ),

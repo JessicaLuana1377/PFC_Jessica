@@ -40,35 +40,35 @@ class _HomePageState extends State<HomePage> {
           ),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    //TODO: remover
-                    onPressed: () {
-                      viewModel.addAll();
-                    },
-                    child: const Text("Adicionar tudo"),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DataViewWidget(),
-                        ),
-                      );
-                    },
-                    child: const Text('Ver Dados do Banco'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      viewModel.atualizar();
-                    },
-                    child: const Text('Atualizar'),
-                  ),
-                ],
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              //   children: [
+              //     ElevatedButton(
+              //       //TODO: remover
+              //       onPressed: () {
+              //         viewModel.addAll();
+              //       },
+              //       child: const Text("Adicionar tudo"),
+              //     ),
+              //     ElevatedButton(
+              //       onPressed: () {
+              //         Navigator.push(
+              //           context,
+              //           MaterialPageRoute(
+              //             builder: (context) => const DataViewWidget(),
+              //           ),
+              //         );
+              //       },
+              //       child: const Text('Ver Dados do Banco'),
+              //     ),
+              //     ElevatedButton(
+              //       onPressed: () {
+              //         viewModel.atualizar();
+              //       },
+              //       child: const Text('Atualizar'),
+              //     ),
+              //   ],
+              // ),
               AnimatedBuilder(
                 animation: viewModel,
                 builder: (context, child) {

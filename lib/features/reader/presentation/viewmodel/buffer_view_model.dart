@@ -149,6 +149,8 @@ class BufferViewModel extends ChangeNotifier {
       biasCol: chart.calibration.parameters.bias.toString(),
       tauCol: chart.calibration.parameters.tau.toString(),
       windowLengthCol: chart.calibration.parameters.windowLength.toString(),
+      inputCol: chart.calibration.parameters.input.toString(),
+      inputTimeCol: chart.calibration.parameters.inputTime.toString(),
     };
 
     await _db.updateData(calibrationDataTable, temp);
@@ -190,6 +192,10 @@ class BufferViewModel extends ChangeNotifier {
         double.parse(calibration[biasCol]),
         double.parse(calibration[tauCol]),
         int.parse(calibration[windowLengthCol]),
+      );
+      chart.calibration.parameters.partialUpdate(
+        newInput: double.parse(calibration[inputCol]),
+        newInputTime: double.parse(calibration[inputTimeCol]),
       );
 
       if (calibration[idCol] != me.id) {
@@ -389,6 +395,7 @@ class BufferViewModel extends ChangeNotifier {
     }
     return DataTable(
       columnSpacing: 12.0,
+      dataRowMaxHeight: 80.0,
       columns: [
         const DataColumn(label: Text("Horário", softWrap: true)),
         DataColumn(
@@ -418,7 +425,17 @@ class BufferViewModel extends ChangeNotifier {
           chart.chartData.map((item) {
             return DataRow(
               cells: [
-                DataCell(Text(item.time.toString())),
+                DataCell(
+                  SizedBox(
+                    width: 70,
+                    child: Text(
+                      item.time.toString(),
+                      softWrap: true,
+                      maxLines: 3,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
+                ),
                 DataCell(Text(item.xValue.toString())),
                 DataCell(Text(item.yValue.toString())),
                 DataCell(

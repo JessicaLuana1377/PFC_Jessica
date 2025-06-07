@@ -80,17 +80,6 @@ class _BufferChartPageState extends State<BufferChartPage> {
                 builder: (context, child) {
                   return Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton(
-                            onPressed: () {
-                              viewModel.refresh();
-                            },
-                            child: const Text("Refresh"),
-                          ),
-                        ],
-                      ),
                       SwitchListTile(
                         title: const Text(
                           "Filtrar dados com calibração",
@@ -128,8 +117,6 @@ class _BufferChartPageState extends State<BufferChartPage> {
                                 viewModel.newParameters,
                               ),
                             ],
-                            if (viewModel.calibrarionSelectedIsExp)
-                              Text("Experimento: ${viewModel.calibrationName}"),
                           ],
                         ],
                       ),

@@ -25,6 +25,8 @@ const String gainCol = "gain";
 const String biasCol = "bias";
 const String windowLengthCol = "windowLength";
 const String tauCol = "tau";
+const String inputCol = "input";
+const String inputTimeCol = "inputTime";
 const String calibrationIdCol = "calibrationId";
 
 // nuvem

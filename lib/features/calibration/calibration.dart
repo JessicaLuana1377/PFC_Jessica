@@ -9,15 +9,15 @@ class Calibration extends ChangeNotifier {
   final List<double> _measuredPoints = [];
   final List<double> _standardPoints = [];
   final List<double> _movingAverage = [];
-  double xOldValue = 0;
-  double yOldValue = 0;
+  double xOldValueAp = 0;
+  double yOldValueAp = 0;
+  double xOldValueCE = 0;
+  double yOldValueCE = 0;
 
   List<String> types = [linearCal, dynamicCal, interCal, movingAverageCal];
   String type = "Linear";
 
   CalibrationParameters parameters = CalibrationParameters();
-  double _input = 1;
-  double _inputTime = 0;
 
   List<double> get measuredPoints => _measuredPoints;
 
@@ -25,9 +25,16 @@ class Calibration extends ChangeNotifier {
     _measuredPoints.clear();
     _standardPoints.clear();
     _movingAverage.clear();
-    xOldValue = 0;
-    yOldValue = 0;
+    xOldValueAp = 0;
+    yOldValueAp = 0;
+    xOldValueCE = 0;
+    yOldValueCE = 0;
     notifyListeners();
+  }
+
+  void tryAgain() {
+    xOldValueCE = 0;
+    yOldValueCE = 0;
   }
 
   void addPoint({required double point, double standard = 0}) {
@@ -39,7 +46,7 @@ class Calibration extends ChangeNotifier {
 
   void removePoint({required double point}) {
     int index = _measuredPoints.indexOf(point);
-    _measuredPoints.remove(index);
+    _measuredPoints.removeAt(index);
     _standardPoints.removeAt(index);
     notifyListeners();
   }
@@ -49,8 +56,8 @@ class Calibration extends ChangeNotifier {
       "\x1B[31input: $input, inputTime: $inputTime\x1B[0m",
       name: "Calibration",
     );
-    _input = input;
-    _inputTime = inputTime;
+    parameters.input = input;
+    parameters.inputTime = inputTime;
   }
 
   void addParameters(double gain, double bias, double tau, int windowLength) {
@@ -69,18 +76,19 @@ class Calibration extends ChangeNotifier {
     }
   }
 
-  void calculate() {
+  void calculate({double ta = 0}) {
     switch (type) {
       case "Linear":
         _makeLinearRegression();
       case "Dinâmica":
-        _calculateDynamicParameters(_input, _inputTime);
+        _calculateDynamicParameters(ta);
       default:
       //TODO: colocar algo aqui
     }
   }
 
   double applying(double value, {double ta = 0}) {
+    dev.log("applying; value: $value", name: "calibration");
     switch (type) {
       case "Linear":
         return applyingLinearRegression(value);
@@ -128,32 +136,15 @@ class Calibration extends ChangeNotifier {
   }
 
   double applyingDynamic(double value, double ta) {
-    // double a0 =
-    //     (1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
-    // double a1 =
-    //     (-1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
-    // double b1 =
-    //     (-1 + ta / (2 * parameters.tau)) / (1 + ta / (2 * parameters.tau));
-    //
-    // double Gcorr = 1;
-    // (1 + ta / (2 * parameters.bias)) / (1 + ta / (2 * parameters.tau));
-    // Aplicação do compensador
-    // double saidaAtual = Gcorr * (a0 * value + a1 * xOldValue - b1 * yOldValue);
+    double a0 = 1 + (parameters.tau * 2 / ta);
+    double a1 = 1 - (parameters.tau * 2 / ta);
+    double b0 = 1 + (parameters.bias * 2 / ta);
+    double b1 = 1 - (parameters.bias * 2 / ta);
 
-    double k =
-        (1 + parameters.gain) /
-        (1 + parameters.gain * (parameters.bias / parameters.tau));
-
-    double a0 = 2 * parameters.bias + ta;
-    double a1 = ta - 2 * parameters.bias;
-    double b0 = 2 * parameters.tau + ta;
-    double b1 = ta - 2 * parameters.tau;
-
-    double output = (b0 * value + b1 * xOldValue + a1 * yOldValue) / a0;
-    output = output * k;
+    double output = (a0 * value + a1 * xOldValueAp - b1 * yOldValueAp) / b0;
     // Atualiza valores anteriores
-    xOldValue = value;
-    yOldValue = output;
+    xOldValueAp = value;
+    yOldValueAp = output;
 
     return output;
   }
@@ -175,43 +166,72 @@ class Calibration extends ChangeNotifier {
     }
   }
 
-  void _calculateDynamicParameters(double input, double inputTime) {
-    dev.log("input: $input, inputTime: $inputTime");
-    if (_measuredPoints.isEmpty || input == 0) return;
-    if (_measuredPoints.length < 2) return;
-
-    int beginning = 0;
-    for (int i = 0; i < _standardPoints.length; i++) {
-      dev.log(
-        "standart[$i]: ${_standardPoints[i]}, inputTime: $inputTime",
-        name: "Calculaaaaaaate",
-      );
-      dev.log(
-        "resultado: ${_standardPoints[i] >= inputTime}",
-        name: "Calculaaaaaaate",
-      );
-      if (_standardPoints[i] >= inputTime && i > 0) {
-        beginning = i - 1;
-        break;
+  void _calculateDynamicParameters(double ta) {
+    if (_measuredPoints.isNotEmpty) {
+      final n = _measuredPoints.length;
+      final y = List.filled(n, 0.0);
+      for (int i = 1; i < n; i++) {
+        y[i] = _measuredPoints[i] - _measuredPoints[0];
       }
-    }
-    dev.log("beginning: $beginning");
 
-    parameters.gain =
-        (_measuredPoints.last - _measuredPoints[beginning]) / input;
+      var Y = Array2d.fromVector(Array(y.sublist(1)), n - 1);
+      var x =
+          y.sublist(0, n - 1) +
+          List.generate(
+            n - 1,
+            (int index) =>
+                _standardPoints[index] > parameters.inputTime
+                    ? parameters.input
+                    : 0,
+          );
+      var X = Array2d.fromVector(Array(x), n - 1);
 
-    double target63 = _measuredPoints.first + 0.63 * (parameters.gain * input);
+      var g = matrixDot(matrixInverse(X), Y);
 
-    for (int i = 0; i < _measuredPoints.length; i++) {
+      final beta = g.first.first;
+      final alpha = g.last.first;
+
+      parameters.gain = alpha / (1 - beta);
+      parameters.tau = -ta / log(beta);
       dev.log(
-        "standart[$i]: ${_standardPoints[i]}, _measuredPoints[$i]: ${_measuredPoints[i]}",
-        name: "Calculaaaaaaate",
+        "ganho: ${parameters.gain}, tau: ${parameters.tau}",
+        name: "vai dar certo",
       );
-      if (_measuredPoints[i] >= target63) {
-        parameters.tau = (_standardPoints[i] - inputTime) / 1000;
-        parameters.bias = parameters.tau;
-        break;
-      }
+      dev.log(
+        "input: ${parameters.input}, inputtime: ${parameters.inputTime}",
+        name: "vai dar certo",
+      );
     }
+  }
+
+  double calibrationEquation(double value, {double ta = 0, double offset = 0}) {
+    switch (type) {
+      case "Linear":
+        return calibrationEquationLinear(value);
+      case "Dinâmica":
+        return calibrationEquationDynamic(value, ta, offset);
+      default:
+        //TODO: colocar algo aqui
+        return 0;
+    }
+  }
+
+  double calibrationEquationLinear(double value) {
+    dev.log(
+      "calibrationEquationLinear; ${parameters.bias}; ${parameters.gain}, $value",
+      name: "calibration",
+    );
+    return parameters.gain * value + parameters.bias;
+  }
+
+  double calibrationEquationDynamic(double value, double ta, double offset) {
+    final b0 = 1 + parameters.tau * 2 / ta;
+    final b1 = 1 - parameters.tau * 2 / ta;
+
+    final result = (value + xOldValueCE) * parameters.gain - b1 * yOldValueCE;
+
+    xOldValueCE = value;
+    yOldValueCE = result / b0;
+    return yOldValueCE + offset;
   }
 }

@@ -79,7 +79,9 @@ class DB {
     gain TEXT,
     bias TEXT,
     windowLength TEXT,
-    tau TEXT
+    tau TEXT,
+    input TEXT,
+    inputTime TEXT
     );
   ''';
 }

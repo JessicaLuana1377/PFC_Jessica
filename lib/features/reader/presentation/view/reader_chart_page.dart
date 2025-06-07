@@ -80,20 +80,20 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                 builder: (context, child) {
                   return Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(
-                            "viewModel.calibrationSelected = ${viewModel.calibrationSelected}",
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              viewModel.refresh();
-                            },
-                            child: const Text("Refresh"),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      //   children: [
+                      //     Text(
+                      //       "viewModel.calibrationSelected = ${viewModel.calibrationSelected}",
+                      //     ),
+                      //     ElevatedButton(
+                      //       onPressed: () {
+                      //         viewModel.refresh();
+                      //       },
+                      //       child: const Text("Refresh"),
+                      //     ),
+                      //   ],
+                      // ),
                       SwitchListTile(
                         title: const Text(
                           "Filtrar dados com calibração",
@@ -131,8 +131,6 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                                 viewModel.newParameters,
                               ),
                             ],
-                            if (viewModel.calibrarionSelectedIsExp)
-                              Text("Experimento: ${viewModel.calibrationName}"),
                           ],
                         ],
                       ),
@@ -186,31 +184,31 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                             },
                             child: const Text("Adicionar"),
                           ),
-                          Container(
-                            margin: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Theme.of(context).primaryColor,
-                                width: 2,
-                              ), // Borda azul
-                              borderRadius: BorderRadius.circular(
-                                10,
-                              ), // Cantos arredondados
-                            ),
-                            width: 200,
-                            child: CheckboxListTile(
-                              title: const Text("Manual"),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: viewModel.isManual,
-                              onChanged: (value) {
-                                setState(() {
-                                  viewModel.isManual = value ?? false;
-                                });
-                              },
-                              activeColor: Theme.of(context).primaryColor,
-                            ),
-                          ),
                         ],
+                      ),
+                      Container(
+                        margin: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Theme.of(context).primaryColor,
+                            width: 2,
+                          ), // Borda azul
+                          borderRadius: BorderRadius.circular(
+                            10,
+                          ), // Cantos arredondados
+                        ),
+                        width: 200,
+                        child: CheckboxListTile(
+                          title: const Text("Manual"),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: viewModel.isManual,
+                          onChanged: (value) {
+                            setState(() {
+                              viewModel.isManual = value ?? false;
+                            });
+                          },
+                          activeColor: Theme.of(context).primaryColor,
+                        ),
                       ),
                       ElevatedButton(
                         onPressed: () {
@@ -219,7 +217,9 @@ class _ReaderChartPageState extends State<ReaderChartPage> {
                         child: const Text("Apagar tudo"),
                       ),
                       const SizedBox(height: 15),
-                      Text("Taxa de atualização(s): ${viewModel.ta}"),
+                      Text(
+                        "Taxa de atualização(s): ${viewModel.ta.toStringAsFixed(5)}",
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

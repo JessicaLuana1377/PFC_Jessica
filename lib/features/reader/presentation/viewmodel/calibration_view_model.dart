@@ -35,9 +35,7 @@ class CalibrationViewModel extends ChangeNotifier {
     required this.me,
     required this.dataSyncService,
   }) {
-    // xController.text = "0";
-    // yController.text = "0";
-    fetchDataFromDatabase();
+    fetchDataFromDatabase(doCalibration: true);
   }
 
   bool isManual = true;
@@ -122,6 +120,8 @@ class CalibrationViewModel extends ChangeNotifier {
       biasCol: chart.calibration.parameters.bias.toString(),
       tauCol: chart.calibration.parameters.tau.toString(),
       windowLengthCol: chart.calibration.parameters.windowLength.toString(),
+      inputCol: chart.calibration.parameters.input.toString(),
+      inputTimeCol: chart.calibration.parameters.inputTime.toString(),
     };
 
     await _db.updateData(calibrationDataTable, temp);
@@ -131,13 +131,13 @@ class CalibrationViewModel extends ChangeNotifier {
   }
 
   void addInput() {
-    chart.calibration.addInput(
-      double.parse(inputController.text),
-      DateTime.now().millisecondsSinceEpoch.toDouble(),
-    );
+    double time = DateTime.now().millisecondsSinceEpoch.toDouble();
+    chart.calibration.addInput(double.parse(inputController.text), time);
+
+    saveCalibrationData();
   }
 
-  Future<void> fetchDataFromDatabase() async {
+  Future<void> fetchDataFromDatabase({bool doCalibration = false}) async {
     final List<Map<String, dynamic>>? data = await _db.getData(me.id);
     final Map<String, dynamic>? strings = await _db.getStringData(me.id);
     final Map<String, dynamic>? calibration = await _db.getCalibrationData(
@@ -158,12 +158,20 @@ class CalibrationViewModel extends ChangeNotifier {
         double.parse(calibration[tauCol]),
         int.parse(calibration[windowLengthCol]),
       );
+      chart.calibration.parameters.partialUpdate(
+        newInput: double.parse(calibration[inputCol]),
+        newInputTime: double.parse(calibration[inputTimeCol]),
+      );
     }
 
     if (data != null) {
       List<ValueModel> dataConverted =
           data.map((map) => ValueModel.fromMap(map)).toList();
       chart.update(dataConverted);
+    }
+
+    if (doCalibration) {
+      chart.doCalibrationEquation();
     }
 
     notifyListeners();
@@ -224,9 +232,13 @@ class CalibrationViewModel extends ChangeNotifier {
       return const Center(child: Text("Nenhum dado."));
     }
     return DataTable(
+      columnSpacing: 12.0,
+      dataRowMaxHeight: 80.0,
       columns: [
         const DataColumn(
-          label: Expanded(child: Text("Horário", softWrap: true)),
+          label: Expanded(
+            child: SizedBox(width: 80, child: Text("Horário", softWrap: true)),
+          ),
         ),
         DataColumn(
           label: SizedBox(
@@ -241,7 +253,7 @@ class CalibrationViewModel extends ChangeNotifier {
         ),
         DataColumn(
           label: SizedBox(
-            width: 60,
+            width: 70,
             child: Text(
               "Y - Sensor (${me.yUnit})",
               softWrap: true,
@@ -255,7 +267,17 @@ class CalibrationViewModel extends ChangeNotifier {
           chart.chartData.map((item) {
             return DataRow(
               cells: [
-                DataCell(Text(item.time.toString())),
+                DataCell(
+                  SizedBox(
+                    width: 80,
+                    child: Text(
+                      item.time.toString(),
+                      softWrap: true,
+                      maxLines: 3,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
+                ),
                 DataCell(Text(item.xValue.toString())),
                 DataCell(Text(item.yValue.toString())),
                 DataCell(
@@ -276,8 +298,8 @@ class CalibrationViewModel extends ChangeNotifier {
     navigator.navigateToPushNamed(route);
   }
 
-  void calculate() {
-    chart.calibration.calculate();
+  Future<void> calculate() async {
+    chart.makeCalibration();
     notifyListeners();
   }
   // bleHandler things

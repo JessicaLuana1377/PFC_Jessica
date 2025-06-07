@@ -32,7 +32,13 @@ class CalibrationCartesianChart {
     _chartData.addAll(data);
 
     if (addInCalibration) {
-      for (int i = 0; i < data.length; i++) {
+      int oldValue = data[0].time.millisecondsSinceEpoch;
+      int len = data.length;
+      ta = 0;
+      for (int i = 0; i < len; i++) {
+        int newValue = data[i].time.millisecondsSinceEpoch;
+        ta = (newValue - oldValue) / (len * 1000) + ta;
+        oldValue = newValue;
         calibration.addPoint(point: data[i].yValue, standard: data[i].xValue);
       }
     }
@@ -40,16 +46,25 @@ class CalibrationCartesianChart {
     _notifyDataChanged();
   }
 
-  void _makeCalibration() {
+  void makeCalibration() {
     if (calibration.type == linearCal) {
       calibration.calculate();
       _doingLinear();
       return;
     } else if (calibration.type == dynamicCal) {
-      calibration.calculate();
+      calibration.calculate(ta: ta);
       _doingDynamic();
     } else {
       calibration.calculate();
+    }
+  }
+
+  void doCalibrationEquation() {
+    _calibration.clear();
+    if (calibration.type == linearCal) {
+      _doingLinear();
+    } else if (calibration.type == dynamicCal) {
+      _doingDynamic();
     }
   }
 
@@ -60,7 +75,7 @@ class CalibrationCartesianChart {
       expId: "expId",
       time: DateTime(1),
       xValue: _chartData.first.xValue,
-      yValue: calibration.applying(_chartData.first.yValue),
+      yValue: calibration.calibrationEquation(_chartData.first.xValue),
     );
 
     ValueModel end = ValueModel(
@@ -68,7 +83,7 @@ class CalibrationCartesianChart {
       expId: "expId",
       time: DateTime(2),
       xValue: _chartData.last.xValue,
-      yValue: calibration.applying(_chartData.last.yValue),
+      yValue: calibration.calibrationEquation(_chartData.last.xValue),
     );
 
     _calibration.add(begin);
@@ -78,13 +93,20 @@ class CalibrationCartesianChart {
 
   void _doingDynamic() {
     _calibration.clear();
+    calibration.tryAgain();
     for (int i = 0; i < _chartData.length; i++) {
       ValueModel temp = ValueModel(
         id: "id",
         expId: "expId",
         time: DateTime(1),
         xValue: _chartData[i].xValue,
-        yValue: calibration.applyingDynamic(_chartData[i].yValue, ta),
+        yValue: calibration.calibrationEquation(
+          _chartData[i].xValue > calibration.parameters.inputTime
+              ? calibration.parameters.input
+              : 0,
+          ta: ta,
+          offset: _chartData[0].yValue,
+        ),
       );
       _calibration.add(temp);
     }
@@ -128,7 +150,7 @@ class CalibrationCartesianChart {
       calibration.addPoint(point: newPoint.yValue, standard: newPoint.xValue);
 
       if (calibration.type == linearCal) {
-        _makeCalibration();
+        makeCalibration();
       }
     }
     _notifyDataChanged();
@@ -139,7 +161,7 @@ class CalibrationCartesianChart {
     if (isCalibration) {
       calibration.removePoint(point: value.yValue);
       if (calibration.type == linearCal) {
-        _makeCalibration();
+        makeCalibration();
       }
     }
   }

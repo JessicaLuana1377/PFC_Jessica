@@ -130,6 +130,10 @@ class ReaderViewModel extends ChangeNotifier {
         double.parse(calibration[tauCol]),
         int.parse(calibration[windowLengthCol]),
       );
+      chart.calibration.parameters.partialUpdate(
+        newInput: double.parse(calibration[inputCol]),
+        newInputTime: double.parse(calibration[inputTimeCol]),
+      );
 
       if (calibration[idCol] != me.id) {
         calibrarionSelectedIsExp = true;
@@ -152,9 +156,11 @@ class ReaderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addDesiredTau(double tauD) {
-    chart.calibration.parameters.partialUpdate(newBias: tauD);
-    notifyListeners();
+  Future<void> addDesiredTau(double tauD) async {
+    CalibrationParameters parameters = chart.calibration.parameters;
+    parameters.bias = tauD;
+    await newParameters(parameters);
+    doCalibration();
   }
 
   void fetchCalibrationDataFromDatabase() async {
@@ -223,6 +229,8 @@ class ReaderViewModel extends ChangeNotifier {
       biasCol: chart.calibration.parameters.bias.toString(),
       tauCol: chart.calibration.parameters.tau.toString(),
       windowLengthCol: chart.calibration.parameters.windowLength.toString(),
+      inputCol: chart.calibration.parameters.input.toString(),
+      inputTimeCol: chart.calibration.parameters.inputTime.toString(),
     };
 
     await _db.updateData(calibrationDataTable, temp);
@@ -301,7 +309,13 @@ class ReaderViewModel extends ChangeNotifier {
 
     bool isMA = chart.calibration.type == movingAverageCal;
     for (int i = 0; i < data.length; i++) {
-      data[i].xValue = chart.calibration.applying(data[i].yValue, ta: chart.ta);
+      data[i].xValue =
+          chart.calibration.applying(
+            data[i].yValue - data[0].yValue,
+            ta: chart.ta,
+          ) +
+          data[0].yValue;
+
       chart.addPoint(data[i], addInCalibration: isMA);
       dataUpdate(data[i]);
     }

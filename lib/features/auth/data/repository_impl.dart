@@ -46,7 +46,8 @@ class AuthRepositoryImpl implements AuthRepository {
     String name,
     String email,
     String password,
-  ) async {
+  ) async
+  {
     log("createUserWithEmailAndPassword()", name: "Repository");
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
       return Failure(_getErrorMessage(msgErrorEmptyFields));
@@ -85,7 +86,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<UserEntity, String>> logInWithEmailAndPassword(
     String email,
     String password,
-  ) async {
+  ) async
+  {
     log("logInWithEmailAndPassword()", name: "Repository");
     if (email.isEmpty || password.isEmpty) {
       return Failure(_getErrorMessage(msgErrorEmptyFields));

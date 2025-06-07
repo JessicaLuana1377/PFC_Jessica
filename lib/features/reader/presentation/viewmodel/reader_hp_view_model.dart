@@ -46,10 +46,14 @@ class ReaderHPViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchDataFromDatabase() async {
+    experiments.clear();
     final List<Map<String, dynamic>>? maps = await _db.getExperimentOfProject(
       me.id,
     );
-    if (maps == null) return;
+    if (maps == null) {
+      notifyListeners();
+      return;
+    }
 
     experiments = maps.map((map) => ExpModel.fromMap(map)).toList();
     notifyListeners();

@@ -66,18 +66,10 @@ class BleHandler extends ChangeNotifier {
     bool scan = await Permission.bluetoothScan.request().isGranted;
     bool location = await Permission.location.request().isGranted;
     bool conect = await Permission.bluetoothConnect.request().isGranted;
-
-    // log(
-    //   "requestPermissions - result ${scan && location && conect}",
-    //   name: "BLE",
-    // );
-
     return scan && location && conect;
   }
 
   Future<bool> startScan() async {
-    //log("startScan()", name: "BLE");
-
     late StreamSubscription<DiscoveredDevice> scanStreamSubscription;
 
     discoveredDevices.clear();
@@ -109,54 +101,40 @@ class BleHandler extends ChangeNotifier {
 
   Future<bool> connectToDevice(String id) async {
     try {
-      // Cria um Completer para aguardar o resultado da conexão
       final completer = Completer<int>();
-      // Escuta o estado da conexão
       _ble
           .connectToDevice(id: id)
           .listen(
             (connectionState) {
               switch (connectionState.connectionState) {
                 case DeviceConnectionState.connected:
-                  // log(
-                  //   'Conexão bem-sucedida com o dispositivo $id',
-                  //   name: "BLE",
-                  // );
                   _deviceConnected = discoveredDevices.firstWhere(
                     (device) => device.id == id,
                   );
                   _connectionStatus = bleConnected;
                   notifyListeners();
 
-                  completer.complete(0); // Retorna 0 em caso de sucesso
+                  completer.complete(0);
                   break;
                 case DeviceConnectionState.disconnected:
-                  // log(
-                  //   'Dispositivo desconectado ou conexão falhou: $id',
-                  //   name: "BLE",
-                  // );
                   _connectionStatus = bleDisconnected;
                   _deviceConnected = null;
                   notifyListeners();
 
-                  completer.complete(1); // Retorna 1 em caso de desconexão
+                  completer.complete(1);
                   break;
                 default:
-                  break; // Ignora os estados intermediários (connecting, disconnecting)
+                  break;
               }
             },
             onError: (error) {
-              //log('Erro ao conectar ao dispositivo $id: $error', name: "BLE");
-              completer.complete(1); // Retorna 1 em caso de erro
+              completer.complete(1);
             },
           );
-
-      // Aguarda o resultado do Completer
       final result = await completer.future;
       return result == 0;
     } catch (e) {
-      //log('Erro inesperado: $e', name: "BLE");
-      return false; // Retorna 1 em caso de exceção inesperada
+      return false;
     }
   }
 
@@ -167,8 +145,6 @@ class BleHandler extends ChangeNotifier {
     String characteristicUuidString,
   ) async {
     try {
-      //log("readcharacteristic", name: "BLE");
-      // Verifica as propriedades da característica
       Uuid serviceUuid = Uuid.parse(serviceUuidString);
       Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
 
@@ -185,7 +161,6 @@ class BleHandler extends ChangeNotifier {
                 deviceId: deviceId,
               );
               final response = await _ble.readCharacteristic(characteristic);
-              //log("Resposta do read: ${response.toString()}", name: "BLE");
               return r.Success(String.fromCharCodes(response));
             } else if (characteristic.id == characteristicUuid) {
               return r.Failure(getRWMsg(3));
@@ -209,8 +184,6 @@ class BleHandler extends ChangeNotifier {
     String characteristicUuidString,
   ) async {
     try {
-      //log("readcharacteristic", name: "BLE");
-      // Verifica as propriedades da característica
       Uuid serviceUuid = Uuid.parse(serviceUuidString);
       Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
 
@@ -239,14 +212,10 @@ class BleHandler extends ChangeNotifier {
                   );
                   data.addAll(bufferedData);
                 } catch (e) {
-                  // return r.Failure(corruptedData);
-                  log(e.toString(), name: "Leituuuuuuuuuuuta");
                   return r.Failure(e.toString());
                 }
                 response = await _ble.readCharacteristic(characteristic);
               }
-
-              //log("Resposta do read: ${response.toString()}", name: "BLE");
               return r.Success(data);
             } else if (characteristic.id == characteristicUuid) {
               return r.Failure(getRWMsg(3));
@@ -272,7 +241,6 @@ class BleHandler extends ChangeNotifier {
     try {
       Uuid serviceUuid = Uuid.parse(serviceUuidString);
       Uuid characteristicUuid = Uuid.parse(characteristicUuidString);
-      // Verifica as propriedades da característica
       await _ble.discoverAllServices(deviceId);
       final services = await _ble.getDiscoveredServices(deviceId);
 
@@ -287,7 +255,6 @@ class BleHandler extends ChangeNotifier {
                 deviceId: deviceId,
               );
 
-              log("escrevendo a mensagem", name: "bleHandler - write");
               await _ble.writeCharacteristicWithResponse(
                 characteristic,
                 value: msg.codeUnits,
